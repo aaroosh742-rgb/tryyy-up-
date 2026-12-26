@@ -1,0 +1,2814 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>TRYY KARO MAKE-UPP JII</title>
+  
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  
+  <!-- Google Fonts: Cormorant Garamond & Plus Jakarta Sans -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;0,700;1,500&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+
+  <!-- MediaPipe FaceMesh & Camera Utils -->
+  <script src="https://cdn.jsdelivr.net/npm/@mediapipe/face_mesh/face_mesh.js" crossorigin="anonymous"></script>
+  <script src="https://cdn.jsdelivr.net/npm/@mediapipe/camera_utils/camera_utils.js" crossorigin="anonymous"></script>
+
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          colors: {
+            seashell: '#FFF5EE',
+            seashellDark: '#F7E7DC',
+            rosy: '#BC8F8F',
+            rosyDark: '#9A6E6E',
+            rosyLight: '#EAD7D7',
+            blush: '#F4D5D5',
+            charcoal: '#2E2626',
+            charcoalMuted: '#685959',
+            cream: '#FFFAF6'
+          },
+          fontFamily: {
+            serif: ['"Cormorant Garamond"', 'Georgia', 'serif'],
+            sans: ['"Plus Jakarta Sans"', 'system-ui', 'sans-serif'],
+          }
+        }
+      }
+    }
+  </script>
+
+  <style>
+    body {
+      background-color: #FFF5EE;
+      color: #2E2626;
+      font-family: 'Plus Jakarta Sans', sans-serif;
+      overflow-x: hidden;
+    }
+
+    /* Custom subtle scrollbars */
+    ::-webkit-scrollbar {
+      width: 6px;
+      height: 6px;
+    }
+    ::-webkit-scrollbar-track {
+      background: rgba(188, 143, 143, 0.08);
+      border-radius: 9999px;
+    }
+    ::-webkit-scrollbar-thumb {
+      background: rgba(188, 143, 143, 0.35);
+      border-radius: 9999px;
+    }
+    ::-webkit-scrollbar-thumb:hover {
+      background: rgba(188, 143, 143, 0.6);
+    }
+
+    /* Custom range slider styling */
+    input[type="range"] {
+      -webkit-appearance: none;
+      appearance: none;
+      background: transparent;
+      cursor: pointer;
+    }
+    input[type="range"]::-webkit-slider-runnable-track {
+      height: 6px;
+      border-radius: 999px;
+      background: #EAD7D7;
+    }
+    input[type="range"]::-webkit-slider-thumb {
+      -webkit-appearance: none;
+      appearance: none;
+      height: 16px;
+      width: 16px;
+      border-radius: 50%;
+      background: #9A6E6E;
+      border: 2px solid #FFF5EE;
+      box-shadow: 0 2px 5px rgba(46, 38, 38, 0.25);
+      margin-top: -5px;
+      transition: transform 0.15s ease;
+    }
+    input[type="range"]::-webkit-slider-thumb:hover {
+      transform: scale(1.15);
+    }
+
+    /* Shimmer swatch texture */
+    .swatch-shimmer {
+      background-image: radial-gradient(circle at 30% 30%, rgba(255,255,255,0.75) 0%, rgba(255,255,255,0.15) 35%, transparent 65%);
+    }
+    .swatch-gloss {
+      background-image: linear-gradient(135deg, rgba(255,255,255,0.7) 0%, rgba(255,255,255,0.05) 45%, rgba(255,255,255,0.4) 100%);
+    }
+
+    @keyframes pulseGlow {
+      0%, 100% { box-shadow: 0 0 0 0 rgba(188, 143, 143, 0.4); }
+      50% { box-shadow: 0 0 0 10px rgba(188, 143, 143, 0); }
+    }
+    .animate-pulse-glow {
+      animation: pulseGlow 2.2s infinite;
+    }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col selection:bg-rosy selection:text-white">
+
+  <!-- Top Studio Header -->
+  <header class="w-full bg-cream/90 backdrop-blur-md border-b border-rosyLight/80 px-4 sm:px-6 py-3 sticky top-0 z-30">
+    <div class="max-w-[1440px] mx-auto flex flex-wrap items-center justify-between gap-3">
+      <!-- Brand Identity -->
+      <div class="flex items-center gap-3">
+        <div class="w-10 h-10 rounded-2xl bg-gradient-to-br from-rosy to-rosyDark flex items-center justify-center text-white shadow-sm">
+          <!-- Vanity Mirror SVG Icon -->
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24">
+            <ellipse cx="12" cy="9.5" rx="6" ry="7.5" />
+            <path stroke-linecap="round" d="M9 6.5c.8-1.2 2-2 3.5-2M12 17v4M8 21h8" />
+          </svg>
+        </div>
+        <div>
+          <div class="flex items-center gap-2">
+            <h1 class="font-serif text-2xl font-bold tracking-tight text-charcoal leading-none"> Tryyy ittt on!</h1>
+            <span class="text-[10px] uppercase tracking-widest font-semibold px-2 py-0.5 rounded-full bg-blush text-rosyDark">AR Studio</span>
+          </div>
+          <p class="text-xs text-charcoalMuted hidden sm:block">Real-Time Multi-Layer Virtual Makeup Try-On</p>
+        </div>
+      </div>
+
+      <!-- Studio Status & Quick Actions -->
+      <div class="flex items-center gap-2 sm:gap-3">
+        <!-- Tracking Status Badge -->
+        <div id="trackingBadge" class="flex items-center gap-2 px-3 py-1.5 rounded-full bg-seashell border border-rosyLight text-xs font-medium text-charcoalMuted">
+          <span id="trackingDot" class="w-2 h-2 rounded-full bg-amber-400 animate-pulse"></span>
+          <span id="trackingText">Initializing Camera...</span>
+        </div>
+
+        <!-- Demo / Camera Switch Button -->
+        <button id="toggleSourceBtn" title="Switch between Live Webcam and Studio Model Demo"
+          class="px-3 py-2 rounded-xl bg-seashell hover:bg-blush/60 border border-rosyLight text-xs font-semibold text-charcoal transition flex items-center gap-1.5">
+          <svg class="w-4 h-4 text-rosyDark" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M15 10l4.553-2.276A1 1 0 0121 8.618v6.764a1 1 0 01-1.447.894L15 14M5 18h8a2 2 0 002-2V8a2 2 0 00-2-2H5a2 2 0 00-2 2v8a2 2 0 002 2z" />
+          </svg>
+          <span id="toggleSourceLabel">Demo Mode</span>
+        </button>
+
+        <!-- Sound Toggle -->
+        <button id="soundToggleBtn" title="Toggle Studio Sound Effects"
+          class="p-2 rounded-xl bg-seashell hover:bg-blush/60 border border-rosyLight text-charcoal transition">
+          <svg id="soundOnIcon" class="w-4 h-4 text-rosyDark" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M15.536 8.464a5 5 0 010 7.072m2.828-9.9a9 9 0 010 12.728M5.586 15H4a1 1 0 01-1-1v-4a1 1 0 011-1h1.586l4.707-4.707C10.923 3.663 12 4.109 12 5v14c0 .891-1.077 1.337-1.707.707L5.586 15z" />
+          </svg>
+          <svg id="soundOffIcon" class="w-4 h-4 text-charcoalMuted hidden" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M5.586 15H4a1 1 0 01-1-1v-4a1 1 0 011-1h1.586l4.707-4.707C10.923 3.663 12 4.109 12 5v14c0 .891-1.077 1.337-1.707.707L5.586 15zM17 14l2-2m0 0l2-2m-2 2l-2-2m2 2l2 2" />
+          </svg>
+        </button>
+
+        <!-- Snapshot / Save Look CTA -->
+        <button id="snapshotBtn"
+          class="px-4 py-2 rounded-xl bg-gradient-to-r from-rosyDark to-rosy hover:opacity-95 text-white text-xs sm:text-sm font-semibold shadow-sm transition flex items-center gap-2">
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M3 9a2 2 0 012-2h.93a2 2 0 001.664-.89l.812-1.22A2 2 0 0110.07 4h3.86a2 2 0 011.664.89l.812 1.22A2 2 0 0018.07 7H19a2 2 0 012 2v9a2 2 0 01-2 2H5a2 2 0 01-2-2V9z" />
+            <circle cx="12" cy="13" r="3" />
+          </svg>
+          <span>Save Look</span>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- Main Vanity Workspace -->
+  <main class="flex-1 max-w-[1440px] w-full mx-auto p-3 sm:p-5 grid grid-cols-1 lg:grid-cols-12 gap-4 sm:gap-5 items-start">
+
+    <!-- LEFT PANEL: Product Categories & Shade Palette (4 Cols on Desktop) -->
+    <section class="lg:col-span-4 bg-cream rounded-3xl border border-rosyLight/90 shadow-sm p-4 flex flex-col gap-4 order-2 lg:order-1">
+      <div class="flex items-center justify-between">
+        <div>
+          <h2 class="font-serif text-xl font-bold text-charcoal">Makeup Palette</h2>
+          <p class="text-xs text-charcoalMuted">Select any product in any order to layer on your face</p>
+        </div>
+        <button id="presetLookBtn" class="text-xs font-semibold px-3 py-1.5 rounded-full bg-blush/80 hover:bg-blush text-rosyDark transition">
+          ✨ Soft Glam Preset
+        </button>
+      </div>
+
+      <!-- Horizontal / Grid Category Pills -->
+      <div id="categoryTabs" class="flex lg:flex-wrap gap-1.5 overflow-x-auto pb-1">
+        <!-- Populated dynamically via JS -->
+      </div>
+
+      <!-- Selected Category Details & Shades -->
+      <div id="categoryDetailPanel" class="bg-seashell/70 rounded-2xl p-3.5 border border-rosyLight/70 flex flex-col gap-3">
+        <div class="flex items-start justify-between gap-2">
+          <div>
+            <div class="flex items-center gap-2">
+              <h3 id="activeCatTitle" class="font-semibold text-base text-charcoal">Foundation</h3>
+              <span id="activeCatFinishBadge" class="text-[10px] font-semibold uppercase tracking-wider px-2 py-0.5 rounded-full bg-white text-rosyDark border border-rosyLight">Skin Tint</span>
+            </div>
+            <p id="activeCatDesc" class="text-xs text-charcoalMuted mt-0.5">Sheer-to-medium tone-evening veil with natural skin luminosity.</p>
+          </div>
+        </div>
+
+        <!-- Optional Placement Style Selector (Shown for Blush, Eyeliner, etc.) -->
+        <div id="placementSelectorWrap" class="hidden flex-col gap-1.5 pt-1 border-t border-rosyLight/60">
+          <span class="text-[11px] font-semibold uppercase tracking-wider text-charcoalMuted">Placement / Style</span>
+          <div id="placementButtons" class="flex flex-wrap gap-1.5"></div>
+        </div>
+
+        <!-- Shade Swatches Grid -->
+        <div class="flex flex-col gap-1.5">
+          <div class="flex items-center justify-between">
+            <span class="text-[11px] font-semibold uppercase tracking-wider text-charcoalMuted">Select Shade to Apply / Layer</span>
+            <span id="selectedShadeName" class="text-xs font-medium text-rosyDark">Tap a shade</span>
+          </div>
+
+          <!-- Unlimited Custom Color Picker Bar for EVERY Makeup Category -->
+          <div class="flex items-center justify-between gap-2 bg-white/90 p-2 rounded-xl border border-rosyLight/80">
+            <div class="flex items-center gap-2">
+              <label for="catCustomColorInput" class="relative w-8 h-8 rounded-full overflow-hidden border border-rosy cursor-pointer shadow-sm shrink-0" title="Choose any custom color">
+                <input id="catCustomColorInput" type="color" value="#D96B84" class="absolute -inset-2 w-12 h-12 cursor-pointer border-0 p-0" />
+              </label>
+              <div class="flex flex-col">
+                <span class="text-[11px] font-bold text-charcoal leading-tight">Any Custom Color</span>
+                <span id="catCustomHexLabel" class="text-[10px] font-mono text-charcoalMuted uppercase">#D96B84</span>
+              </div>
+            </div>
+            <button id="applyCatCustomColorBtn"
+              class="px-3 py-1.5 rounded-lg bg-rosyDark hover:bg-rosy text-white text-[11px] font-semibold shadow-sm transition">
+              + Apply Color
+            </button>
+          </div>
+
+          <div id="shadeGrid" class="grid grid-cols-3 sm:grid-cols-4 gap-2 pt-1">
+            <!-- Populated dynamically via JS -->
+          </div>
+        </div>
+
+        <!-- Quick Intensity Adjustment for Active Layer -->
+        <div id="activeCatIntensityWrap" class="pt-2 border-t border-rosyLight/60 flex flex-col gap-1.5">
+          <div class="flex items-center justify-between text-xs">
+            <span class="font-medium text-charcoal">Layer Intensity</span>
+            <span id="activeCatIntensityVal" class="font-semibold text-rosyDark">65%</span>
+          </div>
+          <input id="activeCatIntensitySlider" type="range" min="10" max="100" value="65" class="w-full" />
+        </div>
+      </div>
+
+      <!-- Pro Vanity Tip -->
+      <div class="rounded-2xl bg-blush/35 border border-rosyLight/60 px-3.5 py-2.5 flex items-center gap-2.5 text-xs text-charcoalMuted">
+        <span class="text-base">💡</span>
+        <p><strong class="text-charcoal">Freestyle Layering:</strong> Pick any custom color in every category, sketch on the Rough Face Pad on the right, or draw directly on your live face!</p>
+      </div>
+    </section>
+
+    <!-- CENTER PANEL: Live Vanity Mirror Viewport (5 Cols on Desktop) -->
+    <section class="lg:col-span-5 flex flex-col gap-3 order-1 lg:order-2">
+      <div class="relative w-full aspect-[3/4] sm:aspect-[4/4] lg:aspect-[3/4] max-h-[74vh] bg-charcoal rounded-3xl overflow-hidden shadow-lg border-4 border-cream ring-1 ring-rosyLight">
+        
+        <!-- Hidden Video Source Element -->
+        <video id="webcamVideo" class="hidden" playsinline autoplay muted></video>
+        
+        <!-- Main Composite Render Canvas -->
+        <canvas id="makeupCanvas" class="w-full h-full object-cover block touch-none"></canvas>
+
+        <!-- Flash Effect Overlay for Snapshot -->
+        <div id="flashOverlay" class="pointer-events-none absolute inset-0 bg-white opacity-0 transition-opacity duration-300"></div>
+
+        <!-- Top Overlay Pill Bar inside Mirror -->
+        <div class="absolute top-3 left-3 right-3 flex items-center justify-between gap-1.5 pointer-events-none">
+          <div class="px-3 py-1 rounded-full bg-charcoal/60 backdrop-blur-md text-white text-[11px] font-medium flex items-center gap-1.5">
+            <span class="w-1.5 h-1.5 rounded-full bg-rose-300"></span>
+            <span id="activeLayersCountBadge">0 Layers Active</span>
+          </div>
+
+          <div class="flex items-center gap-1.5 pointer-events-auto">
+            <!-- Direct Live Face Draw Toggle -->
+            <button id="liveDrawToggleBtn" title="Draw freehand directly on your live camera face"
+              class="px-3 py-1 rounded-full bg-cream/95 hover:bg-white text-charcoal text-[11px] font-semibold shadow-sm backdrop-blur-md transition flex items-center gap-1">
+              <span>🖌️</span>
+              <span id="liveDrawLabel">Live Draw: Off</span>
+            </button>
+
+            <!-- Face Lighting / Ring Light Warmth Toggle -->
+            <button id="ringLightBtn" class="px-3 py-1 rounded-full bg-cream/95 hover:bg-white text-charcoal text-[11px] font-semibold shadow-sm backdrop-blur-md transition flex items-center gap-1">
+              <span>☀️</span>
+              <span id="ringLightLabel">Ring Light: Off</span>
+            </button>
+          </div>
+        </div>
+
+        <!-- Permission / Fallback Prompt Overlay -->
+        <div id="cameraPromptOverlay" class="hidden absolute inset-0 bg-charcoal/85 backdrop-blur-md flex flex-col items-center justify-center p-6 text-center text-seashell z-20">
+          <div class="w-14 h-14 rounded-2xl bg-rosy/25 border border-rosy flex items-center justify-center mb-4 text-rosyLight">
+            <svg class="w-7 h-7" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M15 10l4.553-2.276A1 1 0 0121 8.618v6.764a1 1 0 01-1.447.894L15 14M5 18h8a2 2 0 002-2V8a2 2 0 00-2-2H5a2 2 0 00-2 2v8a2 2 0 002 2z" />
+            </svg>
+          </div>
+          <h3 class="font-serif text-2xl font-bold text-white mb-1.5">Vanity Camera Access</h3>
+          <p id="cameraPromptMsg" class="text-xs sm:text-sm text-seashellDark/90 max-w-xs mb-5 leading-relaxed">
+            Allow webcam access to try on makeup in real time, or explore our interactive Studio Model Demo mode right away.
+          </p>
+          <div class="flex flex-wrap items-center justify-center gap-3">
+            <button id="retryCameraBtn" class="px-4 py-2.5 rounded-xl bg-rosy hover:bg-rosyDark text-white text-xs font-semibold transition shadow">
+              Enable Webcam
+            </button>
+            <button id="startDemoBtn" class="px-4 py-2.5 rounded-xl bg-cream hover:bg-white text-charcoal text-xs font-semibold transition shadow">
+              Use Studio Model Demo
+            </button>
+          </div>
+        </div>
+
+        <!-- Bottom Overlay Controls inside Mirror -->
+        <div class="absolute bottom-3 left-3 right-3 flex items-center justify-between gap-2">
+          <!-- Hold to Compare (Before / After) -->
+          <button id="compareBtn"
+            class="px-3.5 py-2 rounded-2xl bg-cream/90 hover:bg-white active:scale-95 text-charcoal text-xs font-semibold shadow-md backdrop-blur-md transition select-none flex items-center gap-1.5">
+            <svg class="w-4 h-4 text-rosyDark" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h2m6-14h2a2 2 0 012 2v12a2 2 0 01-2 2h-2M12 3v18" />
+            </svg>
+            <span>Hold for Bare Face</span>
+          </button>
+
+          <!-- Skin Smoothing Quick Toggle -->
+          <button id="softFocusBtn"
+            class="px-3.5 py-2 rounded-2xl bg-cream/90 hover:bg-white text-charcoal text-xs font-semibold shadow-md backdrop-blur-md transition flex items-center gap-1.5">
+            <span>✨</span>
+            <span id="softFocusLabel">Airbrush: On</span>
+          </button>
+        </div>
+      </div>
+    </section>
+
+    <!-- RIGHT PANEL: Side Rough Face Sketch Pad & Routine Order Stack (3 Cols on Desktop) -->
+    <section class="lg:col-span-3 flex flex-col gap-4 order-3">
+      
+      <!-- SIDE ROUGH FACE SKETCH PAD (2D Face Chart synced live to 3D Face Mesh) -->
+      <div class="bg-cream rounded-3xl border border-rosyLight/90 shadow-sm p-3.5 flex flex-col gap-2.5">
+        <div class="flex items-center justify-between">
+          <div>
+            <div class="flex items-center gap-1.5">
+              <h2 class="font-serif text-lg font-bold text-charcoal leading-none">Rough Face Pad</h2>
+              <span class="text-[9px] uppercase tracking-wider font-bold px-1.5 py-0.5 rounded-full bg-blush text-rosyDark">Live Sync</span>
+            </div>
+            <p class="text-[11px] text-charcoalMuted mt-0.5">Sketch any color here — appears live on your face!</p>
+          </div>
+          <div class="flex items-center gap-1">
+            <button id="sketchUndoBtn" title="Undo Last Brush Stroke"
+              class="w-7 h-7 rounded-lg bg-seashell hover:bg-blush/60 border border-rosyLight text-xs font-bold text-charcoal flex items-center justify-center transition">↩</button>
+            <button id="sketchClearBtn" title="Clear Face Drawing"
+              class="px-2 h-7 rounded-lg bg-seashell hover:bg-rose-100 border border-rosyLight text-[10px] font-semibold text-rosyDark transition">Clear</button>
+          </div>
+        </div>
+
+        <!-- Interactive 2D Face Chart Canvas Container -->
+        <div class="relative w-full aspect-[4/4.3] rounded-2xl overflow-hidden bg-seashell border border-rosyLight shadow-inner">
+          <canvas id="faceSketchCanvas" class="w-full h-full block cursor-crosshair touch-none"></canvas>
+          <div class="pointer-events-none absolute bottom-1.5 left-2 right-2 flex items-center justify-between text-[9px] font-medium text-charcoalMuted/80">
+            <span>Draw anywhere on face chart</span>
+            <span id="sketchMirrorBadge" class="px-1.5 py-0.5 rounded bg-white/80 text-rosyDark font-semibold">Mirror: ON</span>
+          </div>
+        </div>
+
+        <!-- Brush Tools & Finish Modes -->
+        <div class="grid grid-cols-4 gap-1">
+          <button data-brush="paint" class="sketch-tool-btn active px-1.5 py-1.5 rounded-xl bg-rosyDark text-white text-[10px] font-semibold border border-rosyDark transition text-center">
+            🎨 Paint
+          </button>
+          <button data-brush="airbrush" class="sketch-tool-btn px-1.5 py-1.5 rounded-xl bg-seashell hover:bg-blush/50 text-charcoal text-[10px] font-semibold border border-rosyLight transition text-center">
+            ☁️ Soft
+          </button>
+          <button data-brush="glitter" class="sketch-tool-btn px-1.5 py-1.5 rounded-xl bg-seashell hover:bg-blush/50 text-charcoal text-[10px] font-semibold border border-rosyLight transition text-center">
+            ✨ Glitter
+          </button>
+          <button data-brush="eraser" class="sketch-tool-btn px-1.5 py-1.5 rounded-xl bg-seashell hover:bg-blush/50 text-charcoal text-[10px] font-semibold border border-rosyLight transition text-center">
+            🧽 Erase
+          </button>
+        </div>
+
+        <!-- Unlimited Color Picker + Vibrant Quick Swatches + Symmetry Toggle -->
+        <div class="flex items-center justify-between gap-1.5 bg-seashell/80 p-2 rounded-xl border border-rosyLight/80">
+          <label for="sketchColorPicker" class="relative w-7 h-7 rounded-full overflow-hidden border border-rosy cursor-pointer shadow-sm shrink-0" title="Pick Any Sketch Color">
+            <input id="sketchColorPicker" type="color" value="#E11D48" class="absolute -inset-2 w-11 h-11 cursor-pointer border-0 p-0" />
+          </label>
+
+          <!-- Quick Vibrant Face-Art Swatches -->
+          <div id="sketchQuickSwatches" class="flex items-center gap-1 flex-wrap">
+            <button data-color="#E11D48" class="w-4 h-4 rounded-full border border-black/15 shadow-sm" style="background:#E11D48" title="Crimson"></button>
+            <button data-color="#EC4899" class="w-4 h-4 rounded-full border border-black/15 shadow-sm" style="background:#EC4899" title="Hot Pink"></button>
+            <button data-color="#F59E0B" class="w-4 h-4 rounded-full border border-black/15 shadow-sm" style="background:#F59E0B" title="Gold"></button>
+            <button data-color="#10B981" class="w-4 h-4 rounded-full border border-black/15 shadow-sm" style="background:#10B981" title="Emerald"></button>
+            <button data-color="#3B82F6" class="w-4 h-4 rounded-full border border-black/15 shadow-sm" style="background:#3B82F6" title="Cobalt"></button>
+            <button data-color="#8B5CF6" class="w-4 h-4 rounded-full border border-black/15 shadow-sm" style="background:#8B5CF6" title="Violet"></button>
+            <button data-color="#18181B" class="w-4 h-4 rounded-full border border-black/15 shadow-sm" style="background:#18181B" title="Jet Black"></button>
+            <button data-color="#FFFFFF" class="w-4 h-4 rounded-full border border-black/25 shadow-sm" style="background:#FFFFFF" title="Pearl White"></button>
+          </div>
+
+          <!-- Symmetry Mirror Toggle -->
+          <button id="sketchMirrorBtn" title="Toggle Left/Right Face Symmetry"
+            class="px-2 py-1 rounded-lg bg-rosy text-white text-[10px] font-bold shrink-0 transition">
+            🪞 Sym
+          </button>
+        </div>
+
+        <!-- Brush Size & Opacity Sliders -->
+        <div class="grid grid-cols-2 gap-2 pt-0.5">
+          <div class="flex flex-col gap-1">
+            <div class="flex justify-between text-[10px] text-charcoalMuted">
+              <span>Size</span>
+              <span id="sketchSizeVal" class="font-semibold text-charcoal">14px</span>
+            </div>
+            <input id="sketchSizeSlider" type="range" min="3" max="42" value="14" class="w-full" />
+          </div>
+          <div class="flex flex-col gap-1">
+            <div class="flex justify-between text-[10px] text-charcoalMuted">
+              <span>Opacity</span>
+              <span id="sketchOpacityVal" class="font-semibold text-charcoal">85%</span>
+            </div>
+            <input id="sketchOpacitySlider" type="range" min="15" max="100" value="85" class="w-full" />
+          </div>
+        </div>
+      </div>
+
+      <!-- ROUTINE ORDER / LAYER STACK -->
+      <div class="bg-cream rounded-3xl border border-rosyLight/90 shadow-sm p-4 flex flex-col gap-3 max-h-[44vh]">
+        <div class="flex items-center justify-between border-b border-rosyLight/70 pb-2.5">
+          <div>
+            <h2 class="font-serif text-lg font-bold text-charcoal leading-none">Routine Order</h2>
+            <p class="text-[11px] text-charcoalMuted mt-0.5">Bottom-to-top application sequence</p>
+          </div>
+          <div class="flex items-center gap-1.5">
+            <button id="undoBtn" title="Undo Last Step" disabled
+              class="p-1.5 rounded-xl bg-seashell hover:bg-blush/60 disabled:opacity-40 disabled:pointer-events-none border border-rosyLight text-charcoal transition">
+              <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M3 10h10a8 8 0 018 8v2M3 10l6 6m-6-6l6-6" />
+              </svg>
+            </button>
+            <button id="clearAllBtn" title="Remove All Makeup" disabled
+              class="px-2.5 py-1 rounded-xl bg-seashell hover:bg-rose-100 disabled:opacity-40 disabled:pointer-events-none border border-rosyLight text-[11px] font-semibold text-rosyDark transition">
+              Clear All
+            </button>
+          </div>
+        </div>
+
+        <!-- Active Layer Stack List -->
+        <div id="layerStackList" class="flex-1 overflow-y-auto flex flex-col gap-2 min-h-[140px] pr-0.5">
+          <!-- Empty state rendered when no layers active -->
+        </div>
+
+        <!-- Routine Summary Footer -->
+        <div class="pt-2 border-t border-rosyLight/70 flex items-center justify-between text-[11px] text-charcoalMuted">
+          <span>Use ↑ ↓ to reorder blending</span>
+          <span id="stackOrderHint" class="font-medium text-rosyDark">Step 1 = Base</span>
+        </div>
+      </div>
+
+    </section>
+
+  </main>
+
+  <!-- Toast Notification Pill -->
+  <div id="toastNotification" class="fixed bottom-5 left-1/2 -translate-x-1/2 z-50 pointer-events-none opacity-0 translate-y-3 transition-all duration-300">
+    <div class="px-4 py-2.5 rounded-full bg-charcoal text-seashell text-xs font-medium shadow-lg flex items-center gap-2 border border-rosy/40">
+      <span id="toastIcon">✨</span>
+      <span id="toastMessage">Look saved to your device</span>
+    </div>
+  </div>
+
+  <script>
+    /**
+     * ============================================================================
+     * LUMIÈRE VANITY — REAL-TIME VIRTUAL MAKEUP ENGINE
+     * ============================================================================
+     * Architecture:
+     * 1. Web Audio API Synthesizer for tactile vanity clicks, brush swishes & shutter
+     * 2. Comprehensive Product Catalog (11 Categories, Curated Shades, Finishes & Styles)
+     * 3. Dynamic Ordered Layer Stack (Freestyle application in ANY order + Reordering)
+     * 4. MediaPipe FaceMesh 468-Landmark Real-Time Tracker + Interactive Studio Model Fallback
+     * 5. Multi-Pass HTML5 Canvas Compositor with Eye & Inner-Mouth Polygon Masking
+     */
+
+    // ============================================================================
+    // 1. TACTILE STUDIO AUDIO ENGINE (Web Audio API)
+    // ============================================================================
+    class VanityAudio {
+      constructor() {
+        this.ctx = null;
+        this.muted = false;
+      }
+
+      init() {
+        if (!this.ctx) {
+          const AudioCtx = window.AudioContext || window.webkitAudioContext;
+          if (AudioCtx) this.ctx = new AudioCtx();
+        }
+        if (this.ctx && this.ctx.state === 'suspended') {
+          this.ctx.resume();
+        }
+      }
+
+      playApplyChime() {
+        if (this.muted) return;
+        try {
+          this.init();
+          if (!this.ctx) return;
+          const now = this.ctx.currentTime;
+          const osc = this.ctx.createOscillator();
+          const gain = this.ctx.createGain();
+          osc.type = 'sine';
+          osc.frequency.setValueAtTime(523.25, now); // C5
+          osc.frequency.exponentialRampToValueAtTime(783.99, now + 0.11); // G5
+          gain.gain.setValueAtTime(0.08, now);
+          gain.gain.exponentialRampToValueAtTime(0.001, now + 0.18);
+          osc.connect(gain);
+          gain.connect(this.ctx.destination);
+          osc.start(now);
+          osc.stop(now + 0.19);
+        } catch (e) {}
+      }
+
+      playSoftClick() {
+        if (this.muted) return;
+        try {
+          this.init();
+          if (!this.ctx) return;
+          const now = this.ctx.currentTime;
+          const osc = this.ctx.createOscillator();
+          const gain = this.ctx.createGain();
+          osc.type = 'triangle';
+          osc.frequency.setValueAtTime(340, now);
+          osc.frequency.exponentialRampToValueAtTime(180, now + 0.05);
+          gain.gain.setValueAtTime(0.06, now);
+          gain.gain.exponentialRampToValueAtTime(0.001, now + 0.06);
+          osc.connect(gain);
+          gain.connect(this.ctx.destination);
+          osc.start(now);
+          osc.stop(now + 0.07);
+        } catch (e) {}
+      }
+
+      playShutter() {
+        if (this.muted) return;
+        try {
+          this.init();
+          if (!this.ctx) return;
+          const now = this.ctx.currentTime;
+          // Crisp two-tone camera chime
+          [659.25, 987.77].forEach((freq, idx) => {
+            const osc = this.ctx.createOscillator();
+            const gain = this.ctx.createGain();
+            osc.type = 'sine';
+            osc.frequency.setValueAtTime(freq, now + idx * 0.07);
+            gain.gain.setValueAtTime(0.09, now + idx * 0.07);
+            gain.gain.exponentialRampToValueAtTime(0.001, now + idx * 0.07 + 0.22);
+            osc.connect(gain);
+            gain.connect(this.ctx.destination);
+            osc.start(now + idx * 0.07);
+            osc.stop(now + idx * 0.07 + 0.24);
+          });
+        } catch (e) {}
+      }
+    }
+
+    const studioAudio = new VanityAudio();
+
+    // ============================================================================
+    // 2. MAKEUP PRODUCT CATALOG (11 CATEGORIES)
+    // ============================================================================
+    const MAKEUP_CATALOG = [
+      {
+        id: 'foundation',
+        name: 'Foundation',
+        icon: '🧴',
+        finishLabel: 'Skin Tint',
+        description: 'Full-face tone-evening veil that blurs minor redness while preserving natural skin texture.',
+        defaultOpacity: 0.34,
+        allowMultiple: false,
+        shades: [
+          { id: 'f_porcelain', name: 'Porcelain', hex: '#F7DFCE' },
+          { id: 'f_ivory', name: 'Warm Ivory', hex: '#F0CEB4' },
+          { id: 'f_sand', name: 'Sand', hex: '#E1B593' },
+          { id: 'f_honey', name: 'Honey', hex: '#C9936B' },
+          { id: 'f_caramel', name: 'Caramel', hex: '#A66E49' },
+          { id: 'f_espresso', name: 'Espresso', hex: '#6E4229' }
+        ]
+      },
+      {
+        id: 'concealer',
+        name: 'Concealer',
+        icon: '🪄',
+        finishLabel: 'Brightening',
+        description: 'Targeted under-eye lift and T-zone illumination for a rested, sculpted complexion.',
+        defaultOpacity: 0.42,
+        allowMultiple: false,
+        shades: [
+          { id: 'c_fair', name: 'Fair Light', hex: '#FCE8D8' },
+          { id: 'c_neutral', name: 'Neutral Beige', hex: '#F3D4BA' },
+          { id: 'c_golden', name: 'Golden Tan', hex: '#DFAF86' },
+          { id: 'c_rich', name: 'Rich Deep', hex: '#9E6844' }
+        ]
+      },
+      {
+        id: 'contour',
+        name: 'Contour',
+        icon: '🤎',
+        finishLabel: 'Sculpt Matte',
+        description: 'Soft shadow definition along cheekbone hollows, jawline, and hairline perimeter.',
+        defaultOpacity: 0.45,
+        allowMultiple: true,
+        shades: [
+          { id: 'ct_taupe', name: 'Cool Taupe', hex: '#8F7062' },
+          { id: 'ct_bronze', name: 'Soft Bronze', hex: '#9C6648' },
+          { id: 'ct_terracotta', name: 'Warm Terracotta', hex: '#9E583D' },
+          { id: 'ct_cocoa', name: 'Deep Cocoa', hex: '#5C3828' }
+        ]
+      },
+      {
+        id: 'blush',
+        name: 'Blush',
+        icon: '🌸',
+        finishLabel: 'Velvet Flush',
+        description: 'Buildable watercolor cheek flush with customizable placement styles.',
+        defaultOpacity: 0.52,
+        allowMultiple: true,
+        placements: [
+          { id: 'apples', label: 'Apple of Cheeks' },
+          { id: 'sunkissed', label: 'Sun-Kissed Nose & Cheeks' },
+          { id: 'lifted', label: 'Lifted Temple' }
+        ],
+        defaultPlacement: 'apples',
+        shades: [
+          { id: 'b_petal', name: 'Petal Pink', hex: '#F28DA8' },
+          { id: 'b_peach', name: 'Peachy Coral', hex: '#F4846C' },
+          { id: 'b_berry', name: 'Rosy Berry', hex: '#C94A6A' },
+          { id: 'b_mauve', name: 'Mauve Dusk', hex: '#B86B77' },
+          { id: 'b_sunset', name: 'Sunset Terracotta', hex: '#D4624E' }
+        ]
+      },
+      {
+        id: 'highlighter',
+        name: 'Highlighter',
+        icon: '✨',
+        finishLabel: 'Luminous Glow',
+        description: 'Light-reflecting shimmer on high points: cheekbones, nose bridge, cupid’s bow & brow bone.',
+        defaultOpacity: 0.55,
+        allowMultiple: true,
+        shades: [
+          { id: 'h_champagne', name: 'Champagne Pearl', hex: '#FFF0D6', shimmer: true },
+          { id: 'h_rosegold', name: 'Rose Gold', hex: '#FAD1C8', shimmer: true },
+          { id: 'h_icy', name: 'Icy Diamond', hex: '#F4F8FF', shimmer: true },
+          { id: 'h_golden', name: 'Golden Hour', hex: '#F7D288', shimmer: true }
+        ]
+      },
+      {
+        id: 'eyebrows',
+        name: 'Eyebrows',
+        icon: '🖌️',
+        finishLabel: 'Feathered Tint',
+        description: 'Natural brow fullness and arch definition following your exact brow contour.',
+        defaultOpacity: 0.48,
+        allowMultiple: false,
+        shades: [
+          { id: 'eb_taupe', name: 'Soft Taupe', hex: '#7A6658' },
+          { id: 'eb_warm', name: 'Warm Brown', hex: '#5C4030' },
+          { id: 'eb_espresso', name: 'Espresso', hex: '#3B271E' },
+          { id: 'eb_black', name: 'Soft Black', hex: '#231D1C' }
+        ]
+      },
+      {
+        id: 'eyeshadow',
+        name: 'Eyeshadow',
+        icon: '🎨',
+        finishLabel: 'Blendable Pigment',
+        description: 'Upper lid & crease wash with automatic eyeball masking. Stack shades for dimension!',
+        defaultOpacity: 0.58,
+        allowMultiple: true,
+        shades: [
+          { id: 'es_champagne', name: 'Champagne Shimmer', hex: '#E6C29F', shimmer: true },
+          { id: 'es_rosequartz', name: 'Rose Quartz', hex: '#D98A9C', shimmer: true },
+          { id: 'es_copper', name: 'Warm Copper', hex: '#B85D3B', shimmer: true },
+          { id: 'es_plum', name: 'Smoky Plum', hex: '#6E3B58', shimmer: false },
+          { id: 'es_espresso', name: 'Espresso Matte', hex: '#4A3128', shimmer: false },
+          { id: 'es_emerald', name: 'Emerald Sparkle', hex: '#286E58', shimmer: true }
+        ]
+      },
+      {
+        id: 'eyeliner',
+        name: 'Eyeliner',
+        icon: '✒️',
+        finishLabel: 'Precision Wing',
+        description: 'Upper lash line definition with classic feline wing flick.',
+        defaultOpacity: 0.82,
+        allowMultiple: true,
+        placements: [
+          { id: 'winged', label: 'Classic Wing' },
+          { id: 'tightline', label: 'Soft Lash Line' }
+        ],
+        defaultPlacement: 'winged',
+        shades: [
+          { id: 'el_black', name: 'Classic Jet Black', hex: '#141212' },
+          { id: 'el_brown', name: 'Espresso Brown', hex: '#3D251C' },
+          { id: 'el_navy', name: 'Navy Wing', hex: '#1D2D59' },
+          { id: 'el_burgundy', name: 'Burgundy', hex: '#631D2D' }
+        ]
+      },
+      {
+        id: 'mascara',
+        name: 'Mascara',
+        icon: '👁️',
+        finishLabel: 'Lash Volume',
+        description: 'Thickens upper lash root and adds subtle outer-corner lash flare.',
+        defaultOpacity: 0.78,
+        allowMultiple: false,
+        shades: [
+          { id: 'm_black', name: 'Volumizing Black', hex: '#111010' },
+          { id: 'm_brown', name: 'Soft Brown', hex: '#3B261D' }
+        ]
+      },
+      {
+        id: 'lipliner',
+        name: 'Lip Liner',
+        icon: '✏️',
+        finishLabel: 'Sculpted Contour',
+        description: 'Defines lip border and cupid’s bow—apply before or after lipstick!',
+        defaultOpacity: 0.68,
+        allowMultiple: false,
+        shades: [
+          { id: 'll_nude', name: 'Nude Rose', hex: '#A86464' },
+          { id: 'll_cinnamon', name: 'Spiced Cinnamon', hex: '#8F4938' },
+          { id: 'll_berry', name: 'Berry Wine', hex: '#6E2239' },
+          { id: 'll_red', name: 'Classic Red', hex: '#9E1B24' }
+        ]
+      },
+      {
+        id: 'lipstick',
+        name: 'Lipstick & Gloss',
+        icon: '💄',
+        finishLabel: 'Multi-Finish',
+        description: 'Full lip color with inner-mouth teeth cutout and Matte, Satin, or High-Shine Gloss finishes.',
+        defaultOpacity: 0.72,
+        allowMultiple: true,
+        shades: [
+          { id: 'lp_nude', name: 'Velvet Nude', hex: '#C47D75', finish: 'Matte' },
+          { id: 'lp_dusty', name: 'Dusty Rose', hex: '#C25E70', finish: 'Satin' },
+          { id: 'lp_coral', name: 'Coral Crush', hex: '#E05A47', finish: 'Satin' },
+          { id: 'lp_cherry', name: 'Cherry Red', hex: '#B81828', finish: 'Matte' },
+          { id: 'lp_berry', name: 'Berry Plum', hex: '#7A2244', finish: 'Satin' },
+          { id: 'lp_mocha', name: 'Mocha Glaze', hex: '#874D3E', finish: 'Gloss', gloss: true },
+          { id: 'lp_clear', name: 'Clear Shimmer Gloss', hex: '#F7C6CE', finish: 'Gloss', gloss: true, sheerBase: true }
+        ]
+      }
+    ];
+
+    // ============================================================================
+    // 3. MEDIAPIPE FACE MESH ANATOMICAL LANDMARK INDICES
+    // ============================================================================
+    const LANDMARKS = {
+      // Face oval perimeter
+      faceOval: [10, 338, 297, 332, 284, 251, 389, 356, 454, 323, 361, 288, 397, 365, 379, 378, 400, 377, 152, 148, 176, 149, 150, 136, 172, 58, 132, 93, 234, 127, 162, 21, 54, 103, 67, 109],
+      
+      // Outer & Inner Lip Contours
+      lipsOuter: [61, 185, 40, 39, 37, 0, 267, 269, 270, 409, 291, 375, 321, 405, 314, 17, 84, 181, 91, 146],
+      lipsInner: [78, 191, 80, 81, 82, 13, 312, 311, 310, 415, 308, 324, 318, 402, 317, 14, 87, 178, 88, 95],
+      cupidsBow: [37, 0, 267],
+
+      // Eye Openings (Used for masking out eyeballs!)
+      leftEye: [33, 246, 161, 160, 159, 158, 157, 173, 133, 155, 154, 153, 145, 144, 163, 7],
+      rightEye: [263, 466, 388, 387, 386, 385, 384, 398, 362, 382, 381, 380, 374, 373, 390, 249],
+
+      // Upper Lash Lines (Inner to Outer corner)
+      leftUpperLash: [133, 173, 157, 158, 159, 160, 161, 246, 33],
+      rightUpperLash: [362, 398, 384, 385, 386, 387, 388, 466, 263],
+
+      // Eyeshadow Upper Lid + Crease Polygons
+      leftEyeshadow: [33, 246, 161, 160, 159, 158, 157, 173, 133, 190, 56, 28, 27, 29, 30, 247, 130],
+      rightEyeshadow: [263, 466, 388, 387, 386, 385, 384, 398, 362, 414, 286, 258, 257, 259, 260, 467, 359],
+
+      // Eyebrow Polygons
+      leftEyebrow: [70, 63, 105, 66, 107, 55, 65, 52, 53, 46],
+      rightEyebrow: [300, 293, 334, 296, 336, 285, 295, 282, 283, 276],
+
+      // Under-eye Concealer Triangles
+      leftUnderEye: [33, 7, 163, 144, 145, 153, 154, 155, 133, 243, 112, 26, 22, 23, 24, 110, 25, 130, 113, 226, 31, 228, 229, 230, 231, 232, 233, 244],
+      rightUnderEye: [263, 249, 390, 373, 374, 380, 381, 382, 362, 463, 341, 256, 252, 253, 254, 339, 255, 359, 342, 446, 261, 448, 449, 450, 451, 452, 453, 464],
+
+      // Cheek & Face Structure Anchor Points
+      leftCheekApple: 116,
+      rightCheekApple: 345,
+      leftCheekTemple: 127,
+      rightCheekTemple: 356,
+      leftContourHollow: [123, 147, 213, 192, 214, 138, 135, 169, 170, 140],
+      rightContourHollow: [352, 376, 433, 416, 434, 367, 364, 394, 395, 369],
+      noseTip: 4,
+      noseBridge: [6, 197, 195, 5, 4],
+      foreheadCenter: 151,
+      chinCenter: 152
+    };
+
+    // ============================================================================
+    // 4. APPLICATION STATE
+    // ============================================================================
+    const appState = {
+      selectedCategoryId: 'lipstick',
+      activeLayers: [], // Ordered bottom-to-top! Each item: { uid, categoryId, categoryName, shade, opacity, placement }
+      historyStack: [], // For Undo support
+      isComparingBare: false,
+      ringLightOn: false,
+      airbrushOn: true,
+      useDemoMode: false,
+      faceDetected: false,
+      latestLandmarks: null,
+      renderedLandmarks: null, // Screen-mapped 468 landmarks from current frame
+      demoTime: 0,
+      liveDrawMode: false, // Allows drawing directly on the live camera face canvas
+      sketch: {
+        tool: 'paint', // 'paint' | 'airbrush' | 'glitter' | 'eraser'
+        color: '#E11D48',
+        size: 14,
+        opacity: 0.85,
+        mirror: true,
+        strokes: [], // Array of strokes; each stroke = { tool, color, size, opacity, points: [{ u, v, triIdx, b0, b1, b2 }] }
+        isDrawing: false,
+        activeStroke: null,
+        activeMirrorStroke: null
+      }
+    };
+
+    // Offscreen canvas for subtle skin smoothing / airbrush pass
+    const offscreenCanvas = document.createElement('canvas');
+    const offscreenCtx = offscreenCanvas.getContext('2d');
+
+    // ============================================================================
+    // 5. DOM ELEMENT REFERENCES & UI HELPERS
+    // ============================================================================
+    const videoEl = document.getElementById('webcamVideo');
+    const canvasEl = document.getElementById('makeupCanvas');
+    const ctx = canvasEl.getContext('2d');
+
+    const categoryTabsEl = document.getElementById('categoryTabs');
+    const activeCatTitleEl = document.getElementById('activeCatTitle');
+    const activeCatFinishBadgeEl = document.getElementById('activeCatFinishBadge');
+    const activeCatDescEl = document.getElementById('activeCatDesc');
+    const placementSelectorWrapEl = document.getElementById('placementSelectorWrap');
+    const placementButtonsEl = document.getElementById('placementButtons');
+    const shadeGridEl = document.getElementById('shadeGrid');
+    const selectedShadeNameEl = document.getElementById('selectedShadeName');
+    const activeCatIntensitySliderEl = document.getElementById('activeCatIntensitySlider');
+    const activeCatIntensityValEl = document.getElementById('activeCatIntensityVal');
+    const catCustomColorInputEl = document.getElementById('catCustomColorInput');
+    const catCustomHexLabelEl = document.getElementById('catCustomHexLabel');
+    const applyCatCustomColorBtnEl = document.getElementById('applyCatCustomColorBtn');
+
+    const faceSketchCanvasEl = document.getElementById('faceSketchCanvas');
+    const sketchCtx = faceSketchCanvasEl.getContext('2d');
+
+    const layerStackListEl = document.getElementById('layerStackList');
+    const activeLayersCountBadgeEl = document.getElementById('activeLayersCountBadge');
+    const undoBtnEl = document.getElementById('undoBtn');
+    const clearAllBtnEl = document.getElementById('clearAllBtn');
+
+    let toastTimer = null;
+    function showToast(message, icon = '✨') {
+      const toastEl = document.getElementById('toastNotification');
+      document.getElementById('toastMessage').textContent = message;
+      document.getElementById('toastIcon').textContent = icon;
+      toastEl.classList.remove('opacity-0', 'translate-y-3');
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => {
+        toastEl.classList.add('opacity-0', 'translate-y-3');
+      }, 2400);
+    }
+
+    function getCategoryById(id) {
+      return MAKEUP_CATALOG.find(c => c.id === id);
+    }
+
+    function saveHistorySnapshot() {
+      appState.historyStack.push(JSON.parse(JSON.stringify(appState.activeLayers)));
+      if (appState.historyStack.length > 25) appState.historyStack.shift();
+      undoBtnEl.disabled = appState.historyStack.length === 0;
+    }
+
+    // ============================================================================
+    // 6. PALETTE & ROUTINE STACK RENDERING
+    // ============================================================================
+    function renderCategoryTabs() {
+      categoryTabsEl.innerHTML = '';
+      MAKEUP_CATALOG.forEach(cat => {
+        const isSelected = cat.id === appState.selectedCategoryId;
+        const activeCount = appState.activeLayers.filter(l => l.categoryId === cat.id).length;
+
+        const btn = document.createElement('button');
+        btn.className = `shrink-0 px-3 py-2 rounded-2xl text-xs font-semibold transition flex items-center gap-1.5 border ${
+          isSelected
+            ? 'bg-rosyDark text-white border-rosyDark shadow-sm'
+            : 'bg-seashell hover:bg-blush/60 text-charcoal border-rosyLight'
+        }`;
+        btn.innerHTML = `
+          <span>${cat.icon}</span>
+          <span>${cat.name}</span>
+          ${activeCount > 0 ? `<span class="ml-0.5 px-1.5 py-0.2 rounded-full text-[10px] ${isSelected ? 'bg-white/25 text-white' : 'bg-rosy text-white'}">${activeCount}</span>` : ''}
+        `;
+        btn.onclick = () => {
+          studioAudio.playSoftClick();
+          appState.selectedCategoryId = cat.id;
+          renderCategoryTabs();
+          renderCategoryDetail();
+        };
+        categoryTabsEl.appendChild(btn);
+      });
+    }
+
+    function renderCategoryDetail() {
+      const cat = getCategoryById(appState.selectedCategoryId);
+      if (!cat) return;
+
+      activeCatTitleEl.textContent = `${cat.icon} ${cat.name}`;
+      activeCatFinishBadgeEl.textContent = cat.finishLabel;
+      activeCatDescEl.textContent = cat.description;
+
+      // Find top-most active layer matching this category to sync slider & placement
+      const matchingLayers = appState.activeLayers.filter(l => l.categoryId === cat.id);
+      const topMatching = matchingLayers[matchingLayers.length - 1];
+
+      // Placement / Style buttons (for Blush, Eyeliner, etc.)
+      if (cat.placements && cat.placements.length > 0) {
+        placementSelectorWrapEl.classList.remove('hidden');
+        placementSelectorWrapEl.classList.add('flex');
+        placementButtonsEl.innerHTML = '';
+        const currentPlacement = topMatching ? topMatching.placement : cat.defaultPlacement;
+
+        cat.placements.forEach(pl => {
+          const isAct = pl.id === currentPlacement;
+          const pBtn = document.createElement('button');
+          pBtn.className = `px-2.5 py-1 rounded-xl text-[11px] font-semibold border transition ${
+            isAct
+              ? 'bg-rosy text-white border-rosy'
+              : 'bg-white hover:bg-blush/50 text-charcoal border-rosyLight'
+          }`;
+          pBtn.textContent = pl.label;
+          pBtn.onclick = () => {
+            studioAudio.playSoftClick();
+            if (topMatching) {
+              saveHistorySnapshot();
+              topMatching.placement = pl.id;
+              renderCategoryDetail();
+              renderLayerStack();
+            } else {
+              cat.defaultPlacement = pl.id;
+              renderCategoryDetail();
+            }
+          };
+          placementButtonsEl.appendChild(pBtn);
+        });
+      } else {
+        placementSelectorWrapEl.classList.add('hidden');
+        placementSelectorWrapEl.classList.remove('flex');
+      }
+
+      // Sync slider value
+      if (topMatching) {
+        selectedShadeNameEl.textContent = `Active: ${topMatching.shade.name}`;
+        const pct = Math.round(topMatching.opacity * 100);
+        activeCatIntensitySliderEl.value = pct;
+        activeCatIntensityValEl.textContent = `${pct}%`;
+        if (topMatching.shade.hex) {
+          catCustomColorInputEl.value = topMatching.shade.hex;
+          catCustomHexLabelEl.textContent = topMatching.shade.hex.toUpperCase();
+        }
+      } else {
+        selectedShadeNameEl.textContent = 'Tap a shade or custom color';
+        const pct = Math.round(cat.defaultOpacity * 100);
+        activeCatIntensitySliderEl.value = pct;
+        activeCatIntensityValEl.textContent = `${pct}%`;
+      }
+
+      // Render Shade Swatches
+      shadeGridEl.innerHTML = '';
+      cat.shades.forEach(shade => {
+        const isApplied = matchingLayers.some(l => l.shade.id === shade.id);
+        const card = document.createElement('button');
+        card.className = `group flex flex-col items-center gap-1.5 p-2 rounded-2xl border transition text-center ${
+          isApplied
+            ? 'bg-white border-rosyDark ring-2 ring-rosy/40 shadow-sm'
+            : 'bg-white/75 hover:bg-white border-rosyLight/80'
+        }`;
+
+        const textureClass = shade.gloss ? 'swatch-gloss' : shade.shimmer ? 'swatch-shimmer' : '';
+        card.innerHTML = `
+          <div class="w-9 h-9 rounded-full border border-black/10 shadow-inner relative flex items-center justify-center ${textureClass}" style="background-color: ${shade.hex}">
+            ${isApplied ? '<span class="w-4 h-4 rounded-full bg-white/90 text-rosyDark text-[10px] font-bold flex items-center justify-center shadow">✓</span>' : ''}
+          </div>
+          <span class="text-[11px] font-semibold text-charcoal leading-tight line-clamp-1">${shade.name}</span>
+          ${shade.finish ? `<span class="text-[9px] text-charcoalMuted uppercase tracking-wider">${shade.finish}</span>` : ''}
+        `;
+
+        card.onclick = () => {
+          applyProductLayer(cat, shade);
+        };
+        shadeGridEl.appendChild(card);
+      });
+    }
+
+    // Custom Color Picker Listeners for EVERY Makeup Category
+    catCustomColorInputEl.addEventListener('input', (e) => {
+      const hex = e.target.value.toUpperCase();
+      catCustomHexLabelEl.textContent = hex;
+    });
+
+    applyCatCustomColorBtnEl.addEventListener('click', () => {
+      const cat = getCategoryById(appState.selectedCategoryId);
+      if (!cat) return;
+      const hex = catCustomColorInputEl.value.toUpperCase();
+      const customShade = {
+        id: `custom_${cat.id}_${hex.replace('#', '')}`,
+        name: `Custom ${hex}`,
+        hex: hex,
+        shimmer: cat.id === 'highlighter' || cat.id === 'eyeshadow',
+        finish: cat.id === 'lipstick' ? 'Satin' : undefined
+      };
+      applyProductLayer(cat, customShade);
+    });
+
+    /**
+     * Applies or stacks a makeup product in the exact order selected by the user.
+     */
+    function applyProductLayer(category, shade) {
+      studioAudio.playApplyChime();
+      saveHistorySnapshot();
+
+      const existingSameShadeIdx = appState.activeLayers.findIndex(
+        l => l.categoryId === category.id && l.shade.id === shade.id
+      );
+
+      // If exact same shade is already active, toggle it off for effortless experimentation
+      if (existingSameShadeIdx !== -1) {
+        appState.activeLayers.splice(existingSameShadeIdx, 1);
+        showToast(`Removed ${shade.name}`, '🫧');
+      } else {
+        // For single-slot categories (Foundation, Concealer, Eyebrows, Mascara, Lip Liner), replace existing
+        if (!category.allowMultiple) {
+          const prevIdx = appState.activeLayers.findIndex(l => l.categoryId === category.id);
+          if (prevIdx !== -1) {
+            appState.activeLayers.splice(prevIdx, 1);
+          }
+        }
+
+        // Push onto TOP of stack in exact user application order!
+        appState.activeLayers.push({
+          uid: `${category.id}_${shade.id}_${Date.now()}_${Math.random().toString(36).slice(2, 6)}`,
+          categoryId: category.id,
+          categoryName: category.name,
+          categoryIcon: category.icon,
+          shade: shade,
+          opacity: category.defaultOpacity,
+          placement: category.defaultPlacement || null
+        });
+        showToast(`Applied ${shade.name} (${category.name})`, category.icon);
+      }
+
+      renderCategoryTabs();
+      renderCategoryDetail();
+      renderLayerStack();
+    }
+
+    // Active Category Intensity Slider handler
+    activeCatIntensitySliderEl.addEventListener('input', (e) => {
+      const val = parseInt(e.target.value, 10);
+      activeCatIntensityValEl.textContent = `${val}%`;
+      const matchingLayers = appState.activeLayers.filter(l => l.categoryId === appState.selectedCategoryId);
+      if (matchingLayers.length > 0) {
+        matchingLayers[matchingLayers.length - 1].opacity = val / 100;
+        renderLayerStack();
+      }
+    });
+
+    /**
+     * Renders the ordered Routine Layer Stack on the right panel.
+     */
+    function renderLayerStack() {
+      const count = appState.activeLayers.length;
+      activeLayersCountBadgeEl.textContent = `${count} Layer${count === 1 ? '' : 's'} Active`;
+      clearAllBtnEl.disabled = count === 0;
+      undoBtnEl.disabled = appState.historyStack.length === 0;
+
+      if (count === 0) {
+        layerStackListEl.innerHTML = `
+          <div class="flex-1 flex flex-col items-center justify-center text-center p-5 rounded-2xl border border-dashed border-rosyLight bg-seashell/50">
+            <span class="text-2xl mb-1.5">🪞</span>
+            <p class="text-xs font-semibold text-charcoal">Your Vanity Mirror is Bare</p>
+            <p class="text-[11px] text-charcoalMuted mt-1 leading-relaxed">
+              Tap any shade on the left or sketch on the Rough Face Pad above in <strong>any order</strong> to build your custom look.
+            </p>
+          </div>
+        `;
+        return;
+      }
+
+      layerStackListEl.innerHTML = '';
+      appState.activeLayers.forEach((layer, idx) => {
+        const card = document.createElement('div');
+        card.className = 'p-2.5 rounded-2xl bg-seashell/85 border border-rosyLight/90 flex flex-col gap-2 transition hover:border-rosy';
+
+        const pct = Math.round(layer.opacity * 100);
+        card.innerHTML = `
+          <div class="flex items-center justify-between gap-2">
+            <div class="flex items-center gap-2 min-w-0">
+              <span class="w-5 h-5 rounded-full bg-rosyDark text-white text-[10px] font-bold flex items-center justify-center shrink-0">${idx + 1}</span>
+              <span class="w-4 h-4 rounded-full border border-black/15 shrink-0" style="background-color: ${layer.shade.hex}"></span>
+              <div class="min-w-0">
+                <p class="text-xs font-bold text-charcoal truncate">${layer.shade.name}</p>
+                <p class="text-[10px] text-charcoalMuted truncate">${layer.categoryIcon} ${layer.categoryName}</p>
+              </div>
+            </div>
+            <div class="flex items-center gap-1 shrink-0">
+              <button data-action="up" ${idx === 0 ? 'disabled' : ''} title="Move Earlier in Routine"
+                class="w-6 h-6 rounded-lg bg-white hover:bg-blush/60 disabled:opacity-30 border border-rosyLight text-[11px] font-bold text-charcoal flex items-center justify-center">↑</button>
+              <button data-action="down" ${idx === count - 1 ? 'disabled' : ''} title="Move Later in Routine"
+                class="w-6 h-6 rounded-lg bg-white hover:bg-blush/60 disabled:opacity-30 border border-rosyLight text-[11px] font-bold text-charcoal flex items-center justify-center">↓</button>
+              <button data-action="remove" title="Remove Layer"
+                class="w-6 h-6 rounded-lg bg-white hover:bg-rose-100 border border-rosyLight text-[11px] font-bold text-rosyDark flex items-center justify-center">✕</button>
+            </div>
+          </div>
+          <div class="flex items-center gap-2">
+            <input type="range" min="10" max="100" value="${pct}" class="layer-opacity-slider flex-1" />
+            <span class="text-[10px] font-semibold text-rosyDark w-8 text-right">${pct}%</span>
+          </div>
+        `;
+
+        card.querySelector('[data-action="up"]').onclick = () => {
+          if (idx === 0) return;
+          studioAudio.playSoftClick();
+          saveHistorySnapshot();
+          [appState.activeLayers[idx - 1], appState.activeLayers[idx]] = [appState.activeLayers[idx], appState.activeLayers[idx - 1]];
+          renderLayerStack();
+        };
+
+        card.querySelector('[data-action="down"]').onclick = () => {
+          if (idx === count - 1) return;
+          studioAudio.playSoftClick();
+          saveHistorySnapshot();
+          [appState.activeLayers[idx + 1], appState.activeLayers[idx]] = [appState.activeLayers[idx], appState.activeLayers[idx + 1]];
+          renderLayerStack();
+        };
+
+        card.querySelector('[data-action="remove"]').onclick = () => {
+          studioAudio.playSoftClick();
+          saveHistorySnapshot();
+          appState.activeLayers.splice(idx, 1);
+          if (layer.categoryId === 'freehand_art') {
+            appState.sketch.strokes = [];
+            renderFaceSketchPad();
+          }
+          renderCategoryTabs();
+          renderCategoryDetail();
+          renderLayerStack();
+        };
+
+        const slider = card.querySelector('.layer-opacity-slider');
+        const label = slider.nextElementSibling;
+        slider.oninput = (e) => {
+          const v = parseInt(e.target.value, 10);
+          layer.opacity = v / 100;
+          label.textContent = `${v}%`;
+          if (layer.categoryId === appState.selectedCategoryId) {
+            activeCatIntensitySliderEl.value = v;
+            activeCatIntensityValEl.textContent = `${v}%`;
+          }
+        };
+
+        layerStackListEl.appendChild(card);
+      });
+    }
+
+    undoBtnEl.onclick = () => {
+      if (appState.historyStack.length === 0) return;
+      studioAudio.playSoftClick();
+      appState.activeLayers = appState.historyStack.pop();
+      renderCategoryTabs();
+      renderCategoryDetail();
+      renderLayerStack();
+      showToast('Undid last makeup step', '↩');
+    };
+
+    clearAllBtnEl.onclick = () => {
+      if (appState.activeLayers.length === 0 && appState.sketch.strokes.length === 0) return;
+      studioAudio.playSoftClick();
+      saveHistorySnapshot();
+      appState.activeLayers = [];
+      appState.sketch.strokes = [];
+      renderFaceSketchPad();
+      renderCategoryTabs();
+      renderCategoryDetail();
+      renderLayerStack();
+      showToast('Cleared all makeup & face drawings', '🫧');
+    };
+
+    // ============================================================================
+    // 6B. BARYCENTRIC FACE-MESH TRIANGULATION & ROUGH FACE SKETCH PAD ENGINE
+    // ============================================================================
+    // Curated anatomical triangulation mesh over MediaPipe 468 landmarks so any
+    // freehand stroke drawn on the 2D Face Chart or Live Video warps cleanly with
+    // head rotation, smiling, and expressions!
+    const FACE_TRIANGLES = [
+      // Forehead & Brow Bridge
+      [10, 338, 151], [10, 151, 109], [109, 151, 67], [67, 151, 103], [103, 151, 54],
+      [338, 297, 151], [297, 332, 151], [332, 284, 151], [54, 105, 67], [67, 105, 107],
+      [67, 107, 151], [151, 107, 9], [151, 9, 336], [151, 336, 297], [297, 336, 334],
+      [297, 334, 332], [54, 21, 70], [54, 70, 105], [70, 63, 105], [63, 105, 66],
+      [105, 66, 107], [332, 251, 300], [332, 300, 334], [300, 293, 334], [293, 334, 296],
+      [334, 296, 336],
+      // Left Temple & Cheekbone
+      [21, 162, 70], [162, 127, 70], [70, 127, 156], [70, 156, 46], [127, 234, 116],
+      [127, 116, 156], [156, 116, 226], [234, 93, 123], [234, 123, 116], [116, 123, 50],
+      [116, 50, 118], [116, 118, 226], [226, 118, 229], [229, 118, 230], [230, 118, 101],
+      [118, 101, 50], [230, 101, 232], [232, 101, 126], [232, 126, 243],
+      // Right Temple & Cheekbone
+      [251, 389, 300], [389, 356, 300], [300, 356, 383], [300, 383, 276], [356, 454, 345],
+      [356, 345, 383], [383, 345, 446], [454, 323, 352], [454, 352, 345], [345, 352, 280],
+      [345, 280, 347], [345, 347, 446], [446, 347, 449], [449, 347, 450], [450, 347, 330],
+      [347, 330, 280], [450, 330, 452], [452, 330, 355], [452, 355, 463],
+      // Nose Bridge & Tip
+      [9, 107, 193], [9, 193, 6], [9, 6, 417], [9, 417, 336], [6, 193, 197],
+      [6, 197, 417], [193, 243, 126], [193, 126, 197], [197, 126, 195], [197, 195, 355],
+      [197, 355, 417], [417, 355, 463], [195, 126, 48], [195, 48, 4], [195, 4, 278],
+      [195, 278, 355], [4, 48, 98], [4, 98, 2], [4, 2, 327], [4, 327, 278],
+      // Mid-Cheeks, Nasolabial & Upper Lip
+      [50, 101, 205], [101, 126, 205], [126, 48, 205], [48, 98, 205], [98, 2, 164],
+      [98, 164, 37], [98, 37, 39], [98, 39, 205], [2, 164, 0], [2, 0, 267],
+      [2, 267, 327], [327, 267, 269], [327, 269, 425], [327, 278, 425], [278, 355, 425],
+      [355, 330, 425], [330, 280, 425], [50, 205, 187], [123, 50, 187], [123, 187, 147],
+      [280, 425, 411], [352, 280, 411], [352, 411, 376],
+      // Mouth Corners, Chin & Jawline
+      [205, 39, 61], [205, 61, 187], [187, 61, 212], [187, 212, 147], [147, 212, 138],
+      [93, 132, 147], [132, 58, 138], [58, 172, 138], [172, 136, 135], [138, 135, 212],
+      [61, 146, 212], [146, 91, 204], [212, 146, 204], [91, 181, 204], [181, 84, 200],
+      [204, 181, 200], [84, 17, 200], [17, 314, 200], [200, 314, 405], [314, 405, 424],
+      [405, 321, 424], [321, 375, 432], [424, 321, 432], [375, 291, 432], [425, 291, 411],
+      [425, 269, 291], [411, 291, 432], [411, 432, 376], [376, 432, 367], [323, 361, 376],
+      [361, 288, 367], [288, 397, 367], [397, 365, 364], [367, 364, 432],
+      [212, 204, 169], [204, 200, 199], [204, 199, 169], [169, 199, 152], [169, 152, 148],
+      [135, 169, 148], [135, 148, 176], [136, 135, 176], [136, 176, 149], [136, 149, 150],
+      [200, 424, 394], [199, 424, 394], [199, 394, 152], [394, 152, 377], [394, 377, 400],
+      [364, 394, 400], [364, 400, 378], [365, 364, 378], [365, 378, 379]
+    ];
+
+    // Canonical 2D Face Chart reference landmarks (normalized 0..1 on the side Sketch Pad)
+    const CANONICAL_FACE_LANDMARKS = (() => {
+      const lm = new Array(468).fill(null).map(() => ({ x: 0.5, y: 0.5 }));
+      const cx = 0.5, cy = 0.5, fw = 0.36, fh = 0.43;
+
+      LANDMARKS.faceOval.forEach((idx, i) => {
+        const a = -Math.PI / 2 + (i / LANDMARKS.faceOval.length) * Math.PI * 2;
+        lm[idx] = { x: cx + Math.cos(a) * fw, y: cy + Math.sin(a) * fh };
+      });
+
+      const eyeOX = fw * 0.43, eyeY = cy - fh * 0.14, eyeW = fw * 0.21, eyeH = fh * 0.055;
+      LANDMARKS.leftEye.forEach((idx, i) => {
+        const t = (i / LANDMARKS.leftEye.length) * Math.PI * 2;
+        lm[idx] = { x: cx - eyeOX - Math.cos(t) * eyeW, y: eyeY - Math.sin(t) * eyeH };
+      });
+      LANDMARKS.rightEye.forEach((idx, i) => {
+        const t = (i / LANDMARKS.rightEye.length) * Math.PI * 2;
+        lm[idx] = { x: cx + eyeOX - Math.cos(t) * eyeW, y: eyeY - Math.sin(t) * eyeH };
+      });
+      LANDMARKS.leftEyebrow.forEach((idx, i) => {
+        const t = (i / LANDMARKS.leftEyebrow.length) * Math.PI * 2;
+        lm[idx] = { x: cx - eyeOX + Math.cos(t) * (eyeW * 1.28), y: eyeY - eyeH * 2.25 + Math.sin(t) * (eyeH * 0.42) };
+      });
+      LANDMARKS.rightEyebrow.forEach((idx, i) => {
+        const t = (i / LANDMARKS.rightEyebrow.length) * Math.PI * 2;
+        lm[idx] = { x: cx + eyeOX + Math.cos(t) * (eyeW * 1.28), y: eyeY - eyeH * 2.25 + Math.sin(t) * (eyeH * 0.42) };
+      });
+
+      const mouthY = cy + fh * 0.42, mouthW = fw * 0.35, mouthH = fh * 0.105;
+      LANDMARKS.lipsOuter.forEach((idx, i) => {
+        const t = (i / LANDMARKS.lipsOuter.length) * Math.PI * 2 - Math.PI;
+        const dip = Math.sin(t) < 0 ? Math.abs(Math.cos(t * 2)) * (mouthH * 0.2) : 0;
+        lm[idx] = { x: cx + Math.cos(t) * mouthW, y: mouthY + Math.sin(t) * mouthH + dip };
+      });
+      LANDMARKS.lipsInner.forEach((idx, i) => {
+        const t = (i / LANDMARKS.lipsInner.length) * Math.PI * 2 - Math.PI;
+        lm[idx] = { x: cx + Math.cos(t) * (mouthW * 0.78), y: mouthY + Math.sin(t) * (mouthH * 0.16) };
+      });
+
+      // Key interior structural anchors for smooth mesh interpolation
+      const anchors = {
+        151: [cx, cy - fh * 0.56], 9: [cx, cy - fh * 0.26], 6: [cx, cy - fh * 0.12],
+        197: [cx, cy - fh * 0.01], 195: [cx, cy + fh * 0.06], 4: [cx, cy + fh * 0.14],
+        2: [cx, cy + fh * 0.23], 164: [cx, cy + fh * 0.28], 0: [cx, mouthY - mouthH],
+        17: [cx, mouthY + mouthH * 0.9], 200: [cx, cy + fh * 0.65], 199: [cx, cy + fh * 0.80],
+        152: [cx, cy + fh],
+        // Left interior anchors
+        107: [cx - eyeOX * 0.45, eyeY - eyeH * 2.1], 105: [cx - eyeOX, eyeY - eyeH * 2.45],
+        70: [cx - eyeOX * 1.48, eyeY - eyeH * 2.0], 156: [cx - eyeOX * 1.45, eyeY - eyeH * 0.4],
+        226: [cx - eyeOX * 1.38, eyeY + eyeH * 0.3], 243: [cx - eyeOX * 0.55, eyeY + eyeH * 0.3],
+        193: [cx - fw * 0.11, cy - fh * 0.14], 126: [cx - fw * 0.16, cy + fh * 0.04],
+        48: [cx - fw * 0.18, cy + fh * 0.15], 98: [cx - fw * 0.17, cy + fh * 0.23],
+        118: [cx - fw * 0.48, cy + fh * 0.03], 116: [cx - fw * 0.65, cy + fh * 0.04],
+        230: [cx - fw * 0.42, cy - fh * 0.03], 229: [cx - fw * 0.52, cy - fh * 0.03],
+        232: [cx - fw * 0.28, cy - fh * 0.02], 101: [cx - fw * 0.32, cy + fh * 0.08],
+        50: [cx - fw * 0.52, cy + fh * 0.16], 123: [cx - fw * 0.78, cy + fh * 0.14],
+        205: [cx - fw * 0.32, cy + fh * 0.25], 187: [cx - fw * 0.56, cy + fh * 0.32],
+        147: [cx - fw * 0.78, cy + fh * 0.34], 212: [cx - fw * 0.44, cy + fh * 0.52],
+        138: [cx - fw * 0.68, cy + fh * 0.56], 135: [cx - fw * 0.56, cy + fh * 0.74],
+        204: [cx - fw * 0.25, cy + fh * 0.64], 169: [cx - fw * 0.32, cy + fh * 0.84],
+        // Right interior anchors
+        336: [cx + eyeOX * 0.45, eyeY - eyeH * 2.1], 334: [cx + eyeOX, eyeY - eyeH * 2.45],
+        300: [cx + eyeOX * 1.48, eyeY - eyeH * 2.0], 383: [cx + eyeOX * 1.45, eyeY - eyeH * 0.4],
+        446: [cx + eyeOX * 1.38, eyeY + eyeH * 0.3], 463: [cx + eyeOX * 0.55, eyeY + eyeH * 0.3],
+        417: [cx + fw * 0.11, cy - fh * 0.14], 355: [cx + fw * 0.16, cy + fh * 0.04],
+        278: [cx + fw * 0.18, cy + fh * 0.15], 327: [cx + fw * 0.17, cy + fh * 0.23],
+        347: [cx + fw * 0.48, cy + fh * 0.03], 345: [cx + fw * 0.65, cy + fh * 0.04],
+        450: [cx + fw * 0.42, cy - fh * 0.03], 449: [cx + fw * 0.52, cy - fh * 0.03],
+        452: [cx + fw * 0.28, cy - fh * 0.02], 330: [cx + fw * 0.32, cy + fh * 0.08],
+        280: [cx + fw * 0.52, cy + fh * 0.16], 352: [cx + fw * 0.78, cy + fh * 0.14],
+        425: [cx + fw * 0.32, cy + fh * 0.25], 411: [cx + fw * 0.56, cy + fh * 0.32],
+        376: [cx + fw * 0.78, cy + fh * 0.34], 432: [cx + fw * 0.44, cy + fh * 0.52],
+        367: [cx + fw * 0.68, cy + fh * 0.56], 364: [cx + fw * 0.56, cy + fh * 0.74],
+        424: [cx + fw * 0.25, cy + fh * 0.64], 394: [cx + fw * 0.32, cy + fh * 0.84]
+      };
+
+      Object.entries(anchors).forEach(([idx, [ax, ay]]) => {
+        lm[parseInt(idx, 10)] = { x: ax, y: ay };
+      });
+      return lm;
+    })();
+
+    /**
+     * Computes barycentric coordinates (w0, w1, w2) of point P inside triangle (A, B, C).
+     */
+    function computeBarycentric(px, py, ax, ay, bx, by, cx, cy) {
+      const v0x = bx - ax, v0y = by - ay;
+      const v1x = cx - ax, v1y = cy - ay;
+      const v2x = px - ax, v2y = py - ay;
+      const d00 = v0x * v0x + v0y * v0y;
+      const d01 = v0x * v1x + v0y * v1y;
+      const d11 = v1x * v1x + v1y * v1y;
+      const d20 = v2x * v0x + v2y * v0y;
+      const d21 = v2x * v1x + v2y * v1y;
+      const denom = d00 * d11 - d01 * d01;
+      if (Math.abs(denom) < 1e-8) return null;
+      const v = (d11 * d20 - d01 * d21) / denom;
+      const w = (d00 * d21 - d01 * d20) / denom;
+      const u = 1.0 - v - w;
+      return { u, v, w };
+    }
+
+    /**
+     * Maps a normalized point (nx, ny) against a given 468-landmark set into a
+     * triangle binding { triIdx, u, v, w, nx, ny } so it can be re-projected onto ANY face pose!
+     */
+    function bindPointToFaceMesh(nx, ny, refLandmarks) {
+      let bestTri = -1;
+      let bestBary = null;
+      let minOutsideDist = Infinity;
+
+      for (let t = 0; t < FACE_TRIANGLES.length; t++) {
+        const [i0, i1, i2] = FACE_TRIANGLES[t];
+        const a = refLandmarks[i0], b = refLandmarks[i1], c = refLandmarks[i2];
+        if (!a || !b || !c) continue;
+        const bary = computeBarycentric(nx, ny, a.x, a.y, b.x, b.y, c.x, c.y);
+        if (!bary) continue;
+
+        if (bary.u >= -0.02 && bary.v >= -0.02 && bary.w >= -0.02) {
+          return { triIdx: t, u: bary.u, v: bary.v, w: bary.w, nx, ny };
+        }
+        const outsidePenalty = Math.max(0, -bary.u) + Math.max(0, -bary.v) + Math.max(0, -bary.w);
+        if (outsidePenalty < minOutsideDist) {
+          minOutsideDist = outsidePenalty;
+          bestTri = t;
+          bestBary = bary;
+        }
+      }
+
+      // Allow points slightly outside face perimeter (e.g. hairline/jaw) up to a reasonable tolerance
+      if (bestTri !== -1 && minOutsideDist < 0.45) {
+        return { triIdx: bestTri, u: bestBary.u, v: bestBary.v, w: bestBary.w, nx, ny };
+      }
+      return null;
+    }
+
+    /**
+     * Reconstructs screen (x, y) coordinates from a bound triangle point on target landmarks.
+     */
+    function resolveBoundPoint(boundPt, targetLandmarks, w, h) {
+      const [i0, i1, i2] = FACE_TRIANGLES[boundPt.triIdx];
+      const a = targetLandmarks[i0], b = targetLandmarks[i1], c = targetLandmarks[i2];
+      if (!a || !b || !c) return null;
+      return {
+        x: (boundPt.u * a.x + boundPt.v * b.x + boundPt.w * c.x) * w,
+        y: (boundPt.u * a.y + boundPt.v * b.y + boundPt.w * c.y) * h
+      };
+    }
+
+    /**
+     * Ensures the "Freehand Face Art" layer exists in the Routine Order stack whenever strokes exist.
+     */
+    function ensureFreehandLayerInStack() {
+      const hasStrokes = appState.sketch.strokes.length > 0;
+      const existingIdx = appState.activeLayers.findIndex(l => l.categoryId === 'freehand_art');
+
+      if (hasStrokes && existingIdx === -1) {
+        appState.activeLayers.push({
+          uid: 'freehand_face_art_layer',
+          categoryId: 'freehand_art',
+          categoryName: 'Face Art Sketch',
+          categoryIcon: '🖌️',
+          shade: { id: 'sketch_multi', name: 'Custom Face Drawing', hex: appState.sketch.color },
+          opacity: 1.0,
+          placement: 'synced'
+        });
+        renderLayerStack();
+      } else if (!hasStrokes && existingIdx !== -1) {
+        appState.activeLayers.splice(existingIdx, 1);
+        renderLayerStack();
+      } else if (hasStrokes && existingIdx !== -1) {
+        appState.activeLayers[existingIdx].shade.hex = appState.sketch.color;
+        renderLayerStack();
+      }
+    }
+
+    /**
+     * Renders all freehand strokes onto either the 2D Sketch Pad or Live Face Canvas.
+     */
+    function drawStrokesOnTarget(targetCtx, targetLandmarks, w, h, globalOpacity = 1.0) {
+      if (appState.sketch.strokes.length === 0) return;
+
+      const scale = getFaceScale(targetLandmarks, w, h);
+      const sizeScale = Math.max(0.35, scale / (w * 0.55));
+
+      appState.sketch.strokes.forEach(stroke => {
+        if (!stroke.points || stroke.points.length === 0) return;
+        const pts = stroke.points
+          .map(bp => resolveBoundPoint(bp, targetLandmarks, w, h))
+          .filter(Boolean);
+        if (pts.length === 0) return;
+
+        targetCtx.save();
+        const effOpacity = stroke.opacity * globalOpacity;
+        const strokeWidth = Math.max(1.5, stroke.size * sizeScale);
+
+        if (stroke.tool === 'eraser') {
+          // On sketch pad, destination-out erases strokes; on live video, skip or soften
+          targetCtx.globalCompositeOperation = 'destination-out';
+          targetCtx.strokeStyle = 'rgba(0,0,0,1)';
+          targetCtx.fillStyle = 'rgba(0,0,0,1)';
+        } else if (stroke.tool === 'airbrush') {
+          targetCtx.globalCompositeOperation = 'source-over';
+          targetCtx.filter = `blur(${Math.max(4, strokeWidth * 0.45)}px)`;
+          targetCtx.strokeStyle = hexToRgba(stroke.color, effOpacity * 0.72);
+          targetCtx.fillStyle = hexToRgba(stroke.color, effOpacity * 0.72);
+        } else if (stroke.tool === 'glitter') {
+          targetCtx.globalCompositeOperation = 'screen';
+          targetCtx.strokeStyle = hexToRgba(stroke.color, effOpacity * 0.85);
+          targetCtx.fillStyle = hexToRgba(stroke.color, effOpacity * 0.85);
+        } else {
+          // Solid Face Paint
+          targetCtx.globalCompositeOperation = 'source-over';
+          targetCtx.filter = 'blur(0.6px)';
+          targetCtx.strokeStyle = hexToRgba(stroke.color, effOpacity);
+          targetCtx.fillStyle = hexToRgba(stroke.color, effOpacity);
+        }
+
+        targetCtx.lineCap = 'round';
+        targetCtx.lineJoin = 'round';
+        targetCtx.lineWidth = strokeWidth;
+
+        if (pts.length === 1) {
+          targetCtx.beginPath();
+          targetCtx.arc(pts[0].x, pts[0].y, strokeWidth * 0.5, 0, Math.PI * 2);
+          targetCtx.fill();
+        } else {
+          targetCtx.beginPath();
+          targetCtx.moveTo(pts[0].x, pts[0].y);
+          for (let i = 1; i < pts.length; i++) {
+            targetCtx.lineTo(pts[i].x, pts[i].y);
+          }
+          targetCtx.stroke();
+        }
+
+        // Extra sparkling star specks along stroke for Glitter tool
+        if (stroke.tool === 'glitter') {
+          targetCtx.filter = 'none';
+          for (let i = 0; i < pts.length; i += 2) {
+            const p = pts[i];
+            const jitterX = Math.sin(i * 12.9898) * strokeWidth * 0.65;
+            const jitterY = Math.cos(i * 78.233) * strokeWidth * 0.65;
+            targetCtx.fillStyle = hexToRgba('#FFFFFF', effOpacity * 0.9);
+            targetCtx.beginPath();
+            targetCtx.arc(p.x + jitterX, p.y + jitterY, Math.max(1.2, strokeWidth * 0.14), 0, Math.PI * 2);
+            targetCtx.fill();
+          }
+        }
+
+        targetCtx.restore();
+      });
+    }
+
+    /**
+     * Renders the 2D Face Chart guide + user's freehand strokes on the right-hand Rough Face Pad.
+     */
+    function renderFaceSketchPad() {
+      const rect = faceSketchCanvasEl.getBoundingClientRect();
+      const dpr = Math.min(window.devicePixelRatio || 1, 2);
+      const w = Math.max(220, Math.round((rect.width || 260) * dpr));
+      const h = Math.max(240, Math.round((rect.height || 280) * dpr));
+      if (faceSketchCanvasEl.width !== w || faceSketchCanvasEl.height !== h) {
+        faceSketchCanvasEl.width = w;
+        faceSketchCanvasEl.height = h;
+      }
+
+      sketchCtx.save();
+      sketchCtx.clearRect(0, 0, w, h);
+
+      // Soft warm paper background
+      sketchCtx.fillStyle = '#FFF9F4';
+      sketchCtx.fillRect(0, 0, w, h);
+
+      // Symmetry vertical guide line
+      if (appState.sketch.mirror) {
+        sketchCtx.save();
+        sketchCtx.strokeStyle = 'rgba(188, 143, 143, 0.35)';
+        sketchCtx.setLineDash([4, 4]);
+        sketchCtx.lineWidth = 1;
+        sketchCtx.beginPath();
+        sketchCtx.moveTo(w * 0.5, 8);
+        sketchCtx.lineTo(w * 0.5, h - 8);
+        sketchCtx.stroke();
+        sketchCtx.restore();
+      }
+
+      // Draw clean anatomical face chart outlines from CANONICAL_FACE_LANDMARKS
+      const lm = CANONICAL_FACE_LANDMARKS;
+      sketchCtx.fillStyle = '#F7E7DC';
+      sketchCtx.strokeStyle = '#C9A3A3';
+      sketchCtx.lineWidth = 1.6;
+      traceSmoothPolygon(sketchCtx, LANDMARKS.faceOval.map(i => getPt(lm, i, w, h)), true);
+      sketchCtx.fill();
+      sketchCtx.stroke();
+
+      // Eyes, Eyebrows & Lips guides
+      sketchCtx.strokeStyle = '#9A6E6E';
+      sketchCtx.lineWidth = 1.3;
+      [LANDMARKS.leftEye, LANDMARKS.rightEye].forEach(indices => {
+        sketchCtx.fillStyle = '#FFFFFF';
+        traceSmoothPolygon(sketchCtx, indices.map(i => getPt(lm, i, w, h)), true);
+        sketchCtx.fill();
+        sketchCtx.stroke();
+      });
+
+      sketchCtx.fillStyle = 'rgba(154, 110, 110, 0.25)';
+      [LANDMARKS.leftEyebrow, LANDMARKS.rightEyebrow].forEach(indices => {
+        traceSmoothPolygon(sketchCtx, indices.map(i => getPt(lm, i, w, h)), true);
+        sketchCtx.fill();
+      });
+
+      // Nose subtle guide
+      const noseTop = getPt(lm, 6, w, h);
+      const noseTip = getPt(lm, 4, w, h);
+      sketchCtx.strokeStyle = 'rgba(154, 110, 110, 0.45)';
+      sketchCtx.beginPath();
+      sketchCtx.moveTo(noseTop.x, noseTop.y);
+      sketchCtx.lineTo(noseTip.x, noseTip.y);
+      sketchCtx.stroke();
+
+      // Lips outline
+      sketchCtx.fillStyle = 'rgba(225, 145, 150, 0.28)';
+      sketchCtx.strokeStyle = '#B87478';
+      traceSmoothPolygon(sketchCtx, LANDMARKS.lipsOuter.map(i => getPt(lm, i, w, h)), true);
+      sketchCtx.fill();
+      sketchCtx.stroke();
+
+      // Offscreen layer for strokes so eraser tool cleanly erases strokes without erasing the face chart lines!
+      const strokeLayer = document.createElement('canvas');
+      strokeLayer.width = w;
+      strokeLayer.height = h;
+      const sCtx = strokeLayer.getContext('2d');
+      drawStrokesOnTarget(sCtx, lm, w, h, 1.0);
+      sketchCtx.drawImage(strokeLayer, 0, 0);
+
+      sketchCtx.restore();
+    }
+
+    // ============================================================================
+    // 6C. POINTER DRAWING HANDLERS (BOTH SIDE SKETCH PAD & LIVE CAMERA CANVAS!)
+    // ============================================================================
+    function getNormalizedCoords(e, el) {
+      const rect = el.getBoundingClientRect();
+      const clientX = e.touches ? e.touches[0].clientX : e.clientX;
+      const clientY = e.touches ? e.touches[0].clientY : e.clientY;
+      return {
+        nx: Math.max(0, Math.min(1, (clientX - rect.left) / rect.width)),
+        ny: Math.max(0, Math.min(1, (clientY - rect.top) / rect.height))
+      };
+    }
+
+    function beginFaceStroke(nx, ny, refLandmarks) {
+      const bound = bindPointToFaceMesh(nx, ny, refLandmarks);
+      if (!bound) return;
+
+      const makeStroke = (pt) => ({
+        tool: appState.sketch.tool,
+        color: appState.sketch.color,
+        size: appState.sketch.size,
+        opacity: appState.sketch.opacity,
+        points: [pt]
+      });
+
+      appState.sketch.isDrawing = true;
+      appState.sketch.activeStroke = makeStroke(bound);
+      appState.sketch.strokes.push(appState.sketch.activeStroke);
+
+      if (appState.sketch.mirror) {
+        const mirrorBound = bindPointToFaceMesh(1 - nx, ny, refLandmarks);
+        if (mirrorBound) {
+          appState.sketch.activeMirrorStroke = makeStroke(mirrorBound);
+          appState.sketch.strokes.push(appState.sketch.activeMirrorStroke);
+        }
+      }
+
+      ensureFreehandLayerInStack();
+      renderFaceSketchPad();
+    }
+
+    function continueFaceStroke(nx, ny, refLandmarks) {
+      if (!appState.sketch.isDrawing || !appState.sketch.activeStroke) return;
+      const bound = bindPointToFaceMesh(nx, ny, refLandmarks);
+      if (bound) {
+        appState.sketch.activeStroke.points.push(bound);
+      }
+      if (appState.sketch.mirror && appState.sketch.activeMirrorStroke) {
+        const mirrorBound = bindPointToFaceMesh(1 - nx, ny, refLandmarks);
+        if (mirrorBound) {
+          appState.sketch.activeMirrorStroke.points.push(mirrorBound);
+        }
+      }
+      renderFaceSketchPad();
+    }
+
+    function endFaceStroke() {
+      if (!appState.sketch.isDrawing) return;
+      appState.sketch.isDrawing = false;
+      appState.sketch.activeStroke = null;
+      appState.sketch.activeMirrorStroke = null;
+    }
+
+    // 1) Side Rough Face Sketch Pad Pointer Events
+    faceSketchCanvasEl.addEventListener('pointerdown', (e) => {
+      e.preventDefault();
+      faceSketchCanvasEl.setPointerCapture(e.pointerId);
+      const { nx, ny } = getNormalizedCoords(e, faceSketchCanvasEl);
+      beginFaceStroke(nx, ny, CANONICAL_FACE_LANDMARKS);
+    });
+    faceSketchCanvasEl.addEventListener('pointermove', (e) => {
+      if (!appState.sketch.isDrawing) return;
+      e.preventDefault();
+      const { nx, ny } = getNormalizedCoords(e, faceSketchCanvasEl);
+      continueFaceStroke(nx, ny, CANONICAL_FACE_LANDMARKS);
+    });
+    faceSketchCanvasEl.addEventListener('pointerup', endFaceStroke);
+    faceSketchCanvasEl.addEventListener('pointercancel', endFaceStroke);
+
+    // 2) Direct Live Camera Face Canvas Pointer Events (when Live Draw Mode is ON)
+    canvasEl.addEventListener('pointerdown', (e) => {
+      if (!appState.liveDrawMode || !appState.renderedLandmarks) return;
+      e.preventDefault();
+      canvasEl.setPointerCapture(e.pointerId);
+      const { nx, ny } = getNormalizedCoords(e, canvasEl);
+      beginFaceStroke(nx, ny, appState.renderedLandmarks);
+    });
+    canvasEl.addEventListener('pointermove', (e) => {
+      if (!appState.liveDrawMode || !appState.sketch.isDrawing || !appState.renderedLandmarks) return;
+      e.preventDefault();
+      const { nx, ny } = getNormalizedCoords(e, canvasEl);
+      continueFaceStroke(nx, ny, appState.renderedLandmarks);
+    });
+    canvasEl.addEventListener('pointerup', endFaceStroke);
+    canvasEl.addEventListener('pointercancel', endFaceStroke);
+
+    // Sketch Pad Toolbar Controls
+    document.querySelectorAll('.sketch-tool-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        studioAudio.playSoftClick();
+        appState.sketch.tool = btn.dataset.brush;
+        document.querySelectorAll('.sketch-tool-btn').forEach(b => {
+          const isAct = b === btn;
+          b.classList.toggle('bg-rosyDark', isAct);
+          b.classList.toggle('text-white', isAct);
+          b.classList.toggle('border-rosyDark', isAct);
+          b.classList.toggle('bg-seashell', !isAct);
+          b.classList.toggle('text-charcoal', !isAct);
+          b.classList.toggle('border-rosyLight', !isAct);
+        });
+      });
+    });
+
+    const sketchColorPickerEl = document.getElementById('sketchColorPicker');
+    sketchColorPickerEl.addEventListener('input', (e) => {
+      appState.sketch.color = e.target.value;
+      if (appState.sketch.tool === 'eraser') {
+        document.querySelector('[data-brush="paint"]').click();
+      }
+    });
+
+    document.querySelectorAll('#sketchQuickSwatches button').forEach(sw => {
+      sw.addEventListener('click', () => {
+        studioAudio.playSoftClick();
+        const col = sw.dataset.color;
+        appState.sketch.color = col;
+        sketchColorPickerEl.value = col;
+        if (appState.sketch.tool === 'eraser') {
+          document.querySelector('[data-brush="paint"]').click();
+        }
+      });
+    });
+
+    document.getElementById('sketchMirrorBtn').addEventListener('click', (e) => {
+      studioAudio.playSoftClick();
+      appState.sketch.mirror = !appState.sketch.mirror;
+      e.currentTarget.classList.toggle('bg-rosy', appState.sketch.mirror);
+      e.currentTarget.classList.toggle('bg-seashell', !appState.sketch.mirror);
+      e.currentTarget.classList.toggle('text-white', appState.sketch.mirror);
+      e.currentTarget.classList.toggle('text-charcoal', !appState.sketch.mirror);
+      document.getElementById('sketchMirrorBadge').textContent = `Mirror: ${appState.sketch.mirror ? 'ON' : 'OFF'}`;
+      renderFaceSketchPad();
+    });
+
+    document.getElementById('sketchSizeSlider').addEventListener('input', (e) => {
+      appState.sketch.size = parseInt(e.target.value, 10);
+      document.getElementById('sketchSizeVal').textContent = `${appState.sketch.size}px`;
+    });
+
+    document.getElementById('sketchOpacitySlider').addEventListener('input', (e) => {
+      const val = parseInt(e.target.value, 10);
+      appState.sketch.opacity = val / 100;
+      document.getElementById('sketchOpacityVal').textContent = `${val}%`;
+    });
+
+    document.getElementById('sketchUndoBtn').addEventListener('click', () => {
+      if (appState.sketch.strokes.length === 0) return;
+      studioAudio.playSoftClick();
+      appState.sketch.strokes.pop();
+      ensureFreehandLayerInStack();
+      renderFaceSketchPad();
+    });
+
+    document.getElementById('sketchClearBtn').addEventListener('click', () => {
+      if (appState.sketch.strokes.length === 0) return;
+      studioAudio.playSoftClick();
+      appState.sketch.strokes = [];
+      ensureFreehandLayerInStack();
+      renderFaceSketchPad();
+      showToast('Cleared rough face drawing', '🧽');
+    });
+
+    // Live Draw on Video Toggle Button
+    const liveDrawToggleBtnEl = document.getElementById('liveDrawToggleBtn');
+    liveDrawToggleBtnEl.addEventListener('click', () => {
+      studioAudio.playSoftClick();
+      appState.liveDrawMode = !appState.liveDrawMode;
+      document.getElementById('liveDrawLabel').textContent = `Live Draw: ${appState.liveDrawMode ? 'ON' : 'Off'}`;
+      liveDrawToggleBtnEl.classList.toggle('bg-rosyDark', appState.liveDrawMode);
+      liveDrawToggleBtnEl.classList.toggle('text-white', appState.liveDrawMode);
+      liveDrawToggleBtnEl.classList.toggle('bg-cream/95', !appState.liveDrawMode);
+      liveDrawToggleBtnEl.classList.toggle('text-charcoal', !appState.liveDrawMode);
+      canvasEl.classList.toggle('cursor-crosshair', appState.liveDrawMode);
+      if (appState.liveDrawMode) {
+        showToast('Draw directly on your live face!', '🖌️');
+      }
+    });
+
+    // ============================================================================
+    // 7. REALISTIC CANVAS MAKEUP RENDERER (468-LANDMARK COMPOSITING)
+    // ============================================================================
+    function hexToRgba(hex, alpha) {
+      const clean = hex.replace('#', '');
+      const bigint = parseInt(clean, 16);
+      const r = (bigint >> 16) & 255;
+      const g = (bigint >> 8) & 255;
+      const b = bigint & 255;
+      return `rgba(${r}, ${g}, ${b}, ${alpha})`;
+    }
+
+    function getPt(landmarks, idx, w, h) {
+      const p = landmarks[idx];
+      return { x: p.x * w, y: p.y * h };
+    }
+
+    function traceSmoothPolygon(context, points, close = true) {
+      if (!points || points.length < 2) return;
+      context.beginPath();
+      context.moveTo(points[0].x, points[0].y);
+      for (let i = 1; i < points.length; i++) {
+        context.lineTo(points[i].x, points[i].y);
+      }
+      if (close) context.closePath();
+    }
+
+    function getFaceScale(landmarks, w, h) {
+      const leftCheek = getPt(landmarks, 234, w, h);
+      const rightCheek = getPt(landmarks, 454, w, h);
+      return Math.hypot(rightCheek.x - leftCheek.x, rightCheek.y - leftCheek.y);
+    }
+
+    /**
+     * Renders a single makeup layer onto the canvas context in exact stack order.
+     */
+    function renderSingleMakeupLayer(ctx, landmarks, w, h, layer) {
+      const scale = getFaceScale(landmarks, w, h);
+      const { categoryId, shade, opacity, placement } = layer;
+
+      ctx.save();
+
+      switch (categoryId) {
+        // ----------------------------------------------------------------------
+        // 0. FREEHAND FACE ART SKETCH LAYER (Warped via 468-Landmark Triangulation)
+        // ----------------------------------------------------------------------
+        case 'freehand_art': {
+          offscreenCanvas.width = w;
+          offscreenCanvas.height = h;
+          offscreenCtx.clearRect(0, 0, w, h);
+          drawStrokesOnTarget(offscreenCtx, landmarks, w, h, opacity);
+          ctx.drawImage(offscreenCanvas, 0, 0);
+          break;
+        }
+
+        // ----------------------------------------------------------------------
+        // 1. FOUNDATION / SKIN TINT (Full Face Oval with Eye & Lip Cutouts)
+        // ----------------------------------------------------------------------
+        case 'foundation': {
+          const ovalPts = LANDMARKS.faceOval.map(i => getPt(landmarks, i, w, h));
+          const leftEyePts = LANDMARKS.leftEye.map(i => getPt(landmarks, i, w, h));
+          const rightEyePts = LANDMARKS.rightEye.map(i => getPt(landmarks, i, w, h));
+          const mouthPts = LANDMARKS.lipsOuter.map(i => getPt(landmarks, i, w, h));
+
+          ctx.globalCompositeOperation = 'soft-light';
+          ctx.filter = `blur(${Math.max(6, scale * 0.045)}px)`;
+          ctx.fillStyle = hexToRgba(shade.hex, opacity * 0.85);
+
+          // Even-odd fill cuts out eyes & lips automatically
+          ctx.beginPath();
+          ovalPts.forEach((p, idx) => idx === 0 ? ctx.moveTo(p.x, p.y) : ctx.lineTo(p.x, p.y));
+          ctx.closePath();
+
+          leftEyePts.forEach((p, idx) => idx === 0 ? ctx.moveTo(p.x, p.y) : ctx.lineTo(p.x, p.y));
+          ctx.closePath();
+
+          rightEyePts.forEach((p, idx) => idx === 0 ? ctx.moveTo(p.x, p.y) : ctx.lineTo(p.x, p.y));
+          ctx.closePath();
+
+          mouthPts.forEach((p, idx) => idx === 0 ? ctx.moveTo(p.x, p.y) : ctx.lineTo(p.x, p.y));
+          ctx.closePath();
+
+          ctx.fill('evenodd');
+          break;
+        }
+
+        // ----------------------------------------------------------------------
+        // 2. CONCEALER (Under-Eye Brightening Triangles & T-Zone Lift)
+        // ----------------------------------------------------------------------
+        case 'concealer': {
+          ctx.globalCompositeOperation = 'screen';
+          ctx.filter = `blur(${Math.max(5, scale * 0.035)}px)`;
+          ctx.fillStyle = hexToRgba(shade.hex, opacity * 0.45);
+
+          [LANDMARKS.leftUnderEye, LANDMARKS.rightUnderEye].forEach(indices => {
+            const pts = indices.map(i => getPt(landmarks, i, w, h));
+            traceSmoothPolygon(ctx, pts, true);
+            ctx.fill();
+          });
+
+          // Subtle forehead center & chin brightening
+          const forehead = getPt(landmarks, LANDMARKS.foreheadCenter, w, h);
+          const grad = ctx.createRadialGradient(forehead.x, forehead.y, 2, forehead.x, forehead.y, scale * 0.16);
+          grad.addColorStop(0, hexToRgba(shade.hex, opacity * 0.35));
+          grad.addColorStop(1, hexToRgba(shade.hex, 0));
+          ctx.fillStyle = grad;
+          ctx.beginPath();
+          ctx.arc(forehead.x, forehead.y, scale * 0.16, 0, Math.PI * 2);
+          ctx.fill();
+          break;
+        }
+
+        // ----------------------------------------------------------------------
+        // 3. CONTOUR & BRONZER (Cheekbone Hollows & Forehead Perimeter)
+        // ----------------------------------------------------------------------
+        case 'contour': {
+          ctx.globalCompositeOperation = 'multiply';
+          ctx.filter = `blur(${Math.max(8, scale * 0.055)}px)`;
+          ctx.fillStyle = hexToRgba(shade.hex, opacity * 0.55);
+
+          [LANDMARKS.leftContourHollow, LANDMARKS.rightContourHollow].forEach(indices => {
+            const pts = indices.map(i => getPt(landmarks, i, w, h));
+            traceSmoothPolygon(ctx, pts, true);
+            ctx.fill();
+          });
+
+          // Temple / hairline bronzing arcs
+          [103, 332].forEach(idx => {
+            const pt = getPt(landmarks, idx, w, h);
+            const grad = ctx.createRadialGradient(pt.x, pt.y, 2, pt.x, pt.y, scale * 0.18);
+            grad.addColorStop(0, hexToRgba(shade.hex, opacity * 0.42));
+            grad.addColorStop(1, hexToRgba(shade.hex, 0));
+            ctx.fillStyle = grad;
+            ctx.beginPath();
+            ctx.arc(pt.x, pt.y, scale * 0.18, 0, Math.PI * 2);
+            ctx.fill();
+          });
+          break;
+        }
+
+        // ----------------------------------------------------------------------
+        // 4. BLUSH (Apple of Cheeks, Sun-Kissed Nose & Cheeks, or Lifted Temple)
+        // ----------------------------------------------------------------------
+        case 'blush': {
+          ctx.globalCompositeOperation = 'multiply';
+          ctx.filter = `blur(${Math.max(7, scale * 0.045)}px)`;
+
+          const style = placement || 'apples';
+          const leftApple = getPt(landmarks, LANDMARKS.leftCheekApple, w, h);
+          const rightApple = getPt(landmarks, LANDMARKS.rightCheekApple, w, h);
+          const leftTemple = getPt(landmarks, LANDMARKS.leftCheekTemple, w, h);
+          const rightTemple = getPt(landmarks, LANDMARKS.rightCheekTemple, w, h);
+
+          const drawRadialBlush = (cx, cy, radius, alphaScale = 0.52) => {
+            const grad = ctx.createRadialGradient(cx, cy, radius * 0.1, cx, cy, radius);
+            grad.addColorStop(0, hexToRgba(shade.hex, opacity * alphaScale));
+            grad.addColorStop(0.65, hexToRgba(shade.hex, opacity * alphaScale * 0.45));
+            grad.addColorStop(1, hexToRgba(shade.hex, 0));
+            ctx.fillStyle = grad;
+            ctx.beginPath();
+            ctx.arc(cx, cy, radius, 0, Math.PI * 2);
+            ctx.fill();
+          };
+
+          if (style === 'apples') {
+            drawRadialBlush(leftApple.x, leftApple.y, scale * 0.145);
+            drawRadialBlush(rightApple.x, rightApple.y, scale * 0.145);
+          } else if (style === 'lifted') {
+            // Swept diagonally up toward temples
+            drawRadialBlush(
+              leftApple.x * 0.55 + leftTemple.x * 0.45,
+              leftApple.y * 0.55 + leftTemple.y * 0.45,
+              scale * 0.14,
+              0.55
+            );
+            drawRadialBlush(
+              rightApple.x * 0.55 + rightTemple.x * 0.45,
+              rightApple.y * 0.55 + rightTemple.y * 0.45,
+              scale * 0.14,
+              0.55
+            );
+          } else if (style === 'sunkissed') {
+            drawRadialBlush(leftApple.x, leftApple.y, scale * 0.135, 0.48);
+            drawRadialBlush(rightApple.x, rightApple.y, scale * 0.135, 0.48);
+            const nose = getPt(landmarks, 195, w, h);
+            drawRadialBlush(nose.x, nose.y, scale * 0.085, 0.42);
+          }
+          break;
+        }
+
+        // ----------------------------------------------------------------------
+        // 5. HIGHLIGHTER (Cheekbone Tops, Nose Bridge & Tip, Cupid's Bow)
+        // ----------------------------------------------------------------------
+        case 'highlighter': {
+          ctx.globalCompositeOperation = 'screen';
+          ctx.filter = `blur(${Math.max(4, scale * 0.025)}px)`;
+
+          const drawGlow = (pt, r, strength = 0.55) => {
+            const grad = ctx.createRadialGradient(pt.x, pt.y, 1, pt.x, pt.y, r);
+            grad.addColorStop(0, hexToRgba(shade.hex, opacity * strength));
+            grad.addColorStop(0.55, hexToRgba(shade.hex, opacity * strength * 0.4));
+            grad.addColorStop(1, hexToRgba(shade.hex, 0));
+            ctx.fillStyle = grad;
+            ctx.beginPath();
+            ctx.arc(pt.x, pt.y, r, 0, Math.PI * 2);
+            ctx.fill();
+          };
+
+          // Upper cheekbones
+          drawGlow(getPt(landmarks, 118, w, h), scale * 0.095, 0.55);
+          drawGlow(getPt(landmarks, 347, w, h), scale * 0.095, 0.55);
+
+          // Nose tip & bridge
+          drawGlow(getPt(landmarks, LANDMARKS.noseTip, w, h), scale * 0.042, 0.65);
+          drawGlow(getPt(landmarks, 197, w, h), scale * 0.032, 0.45);
+
+          // Cupid's bow
+          drawGlow(getPt(landmarks, 0, w, h), scale * 0.035, 0.55);
+          break;
+        }
+
+        // ----------------------------------------------------------------------
+        // 6. EYEBROWS (Natural Feathered Tint)
+        // ----------------------------------------------------------------------
+        case 'eyebrows': {
+          ctx.globalCompositeOperation = 'multiply';
+          ctx.filter = `blur(${Math.max(2, scale * 0.012)}px)`;
+          ctx.fillStyle = hexToRgba(shade.hex, opacity * 0.65);
+
+          [LANDMARKS.leftEyebrow, LANDMARKS.rightEyebrow].forEach(indices => {
+            const pts = indices.map(i => getPt(landmarks, i, w, h));
+            traceSmoothPolygon(ctx, pts, true);
+            ctx.fill();
+          });
+          break;
+        }
+
+        // ----------------------------------------------------------------------
+        // 7. EYESHADOW (Upper Lid Blend with Strict Eyeball Opening Cutout!)
+        // ----------------------------------------------------------------------
+        case 'eyeshadow': {
+          const pairs = [
+            { lid: LANDMARKS.leftEyeshadow, eye: LANDMARKS.leftEye },
+            { lid: LANDMARKS.rightEyeshadow, eye: LANDMARKS.rightEye }
+          ];
+
+          pairs.forEach(({ lid, eye }) => {
+            const lidPts = lid.map(i => getPt(landmarks, i, w, h));
+            const eyePts = eye.map(i => getPt(landmarks, i, w, h));
+
+            // Clip OUT the eyeball polygon so iris/sclera are never painted over
+            ctx.save();
+            ctx.beginPath();
+            ctx.rect(0, 0, w, h);
+            eyePts.forEach((p, idx) => idx === 0 ? ctx.moveTo(p.x, p.y) : ctx.lineTo(p.x, p.y));
+            ctx.closePath();
+            ctx.clip('evenodd');
+
+            ctx.globalCompositeOperation = shade.shimmer ? 'soft-light' : 'multiply';
+            ctx.filter = `blur(${Math.max(4, scale * 0.024)}px)`;
+            ctx.fillStyle = hexToRgba(shade.hex, opacity * 0.78);
+
+            traceSmoothPolygon(ctx, lidPts, true);
+            ctx.fill();
+
+            // Extra shimmer sparkle pass on center lid if shimmer finish
+            if (shade.shimmer) {
+              ctx.globalCompositeOperation = 'screen';
+              const centerLid = lidPts[Math.floor(lidPts.length * 0.65)];
+              const shimGrad = ctx.createRadialGradient(centerLid.x, centerLid.y, 1, centerLid.x, centerLid.y, scale * 0.065);
+              shimGrad.addColorStop(0, hexToRgba('#FFFFFF', opacity * 0.42));
+              shimGrad.addColorStop(0.5, hexToRgba(shade.hex, opacity * 0.35));
+              shimGrad.addColorStop(1, hexToRgba(shade.hex, 0));
+              ctx.fillStyle = shimGrad;
+              ctx.beginPath();
+              ctx.arc(centerLid.x, centerLid.y, scale * 0.065, 0, Math.PI * 2);
+              ctx.fill();
+            }
+
+            ctx.restore();
+          });
+          break;
+        }
+
+        // ----------------------------------------------------------------------
+        // 8. EYELINER (Upper Lash Line + Tapered Wing Flick)
+        // ----------------------------------------------------------------------
+        case 'eyeliner': {
+          const style = placement || 'winged';
+          ctx.globalCompositeOperation = 'source-over';
+          ctx.filter = 'blur(0.6px)';
+          ctx.strokeStyle = hexToRgba(shade.hex, opacity * 0.92);
+          ctx.fillStyle = hexToRgba(shade.hex, opacity * 0.92);
+          ctx.lineCap = 'round';
+          ctx.lineJoin = 'round';
+
+          const drawLiner = (lashIndices, browOuterIdx) => {
+            const pts = lashIndices.map(i => getPt(landmarks, i, w, h));
+            const inner = pts[0];
+            const outer = pts[pts.length - 1];
+            const browTail = getPt(landmarks, browOuterIdx, w, h);
+
+            // Tapered stroke along upper lash line
+            for (let i = 0; i < pts.length - 1; i++) {
+              const progress = i / (pts.length - 1);
+              ctx.lineWidth = Math.max(1.2, scale * (0.005 + progress * 0.011));
+              ctx.beginPath();
+              ctx.moveTo(pts[i].x, pts[i].y - 0.8);
+              ctx.lineTo(pts[i + 1].x, pts[i + 1].y - 0.8);
+              ctx.stroke();
+            }
+
+            // Classic Wing Flick toward outer brow tail
+            if (style === 'winged') {
+              const dx = browTail.x - outer.x;
+              const dy = browTail.y - outer.y;
+              const wingTip = {
+                x: outer.x + dx * 0.32,
+                y: outer.y + dy * 0.28
+              };
+              const baseAnchor = pts[pts.length - 3];
+
+              ctx.beginPath();
+              ctx.moveTo(baseAnchor.x, baseAnchor.y - scale * 0.008);
+              ctx.lineTo(wingTip.x, wingTip.y);
+              ctx.lineTo(outer.x, outer.y + 0.5);
+              ctx.closePath();
+              ctx.fill();
+            }
+          };
+
+          drawLiner(LANDMARKS.leftUpperLash, 46);
+          drawLiner(LANDMARKS.rightUpperLash, 276);
+          break;
+        }
+
+        // ----------------------------------------------------------------------
+        // 9. MASCARA / LASHES (Root Thickening + Delicate Lash Flicks)
+        // ----------------------------------------------------------------------
+        case 'mascara': {
+          ctx.globalCompositeOperation = 'source-over';
+          ctx.strokeStyle = hexToRgba(shade.hex, opacity * 0.88);
+          ctx.lineCap = 'round';
+
+          const drawLashes = (lashIndices, directionSign) => {
+            const pts = lashIndices.map(i => getPt(landmarks, i, w, h));
+            ctx.lineWidth = Math.max(1.6, scale * 0.011);
+            traceSmoothPolygon(ctx, pts, false);
+            ctx.stroke();
+
+            // Delicate individual upper lash fibers
+            ctx.lineWidth = Math.max(0.9, scale * 0.004);
+            for (let i = 2; i < pts.length; i++) {
+              const p = pts[i];
+              const progress = i / pts.length;
+              const lashLen = scale * (0.016 + progress * 0.018);
+              const angle = -Math.PI / 2 + directionSign * (0.15 + progress * 0.45);
+              ctx.beginPath();
+              ctx.moveTo(p.x, p.y);
+              ctx.lineTo(p.x + Math.cos(angle) * lashLen, p.y + Math.sin(angle) * lashLen);
+              ctx.stroke();
+            }
+          };
+
+          // Remember video is horizontally mirrored: left eye landmarks are on viewer's right or left depending on transform
+          const leftOuter = getPt(landmarks, 33, w, h);
+          const leftInner = getPt(landmarks, 133, w, h);
+          const leftDir = Math.sign(leftOuter.x - leftInner.x) || -1;
+
+          const rightOuter = getPt(landmarks, 263, w, h);
+          const rightInner = getPt(landmarks, 362, w, h);
+          const rightDir = Math.sign(rightOuter.x - rightInner.x) || 1;
+
+          drawLashes(LANDMARKS.leftUpperLash, leftDir);
+          drawLashes(LANDMARKS.rightUpperLash, rightDir);
+          break;
+        }
+
+        // ----------------------------------------------------------------------
+        // 10. LIP LINER (Softly Blended Outer Lip Perimeter)
+        // ----------------------------------------------------------------------
+        case 'lipliner': {
+          const outerPts = LANDMARKS.lipsOuter.map(i => getPt(landmarks, i, w, h));
+          ctx.globalCompositeOperation = 'multiply';
+          ctx.filter = 'blur(1.2px)';
+          ctx.strokeStyle = hexToRgba(shade.hex, opacity * 0.82);
+          ctx.lineWidth = Math.max(2, scale * 0.014);
+          ctx.lineJoin = 'round';
+          traceSmoothPolygon(ctx, outerPts, true);
+          ctx.stroke();
+          break;
+        }
+
+        // ----------------------------------------------------------------------
+        // 11. LIPSTICK & LIP GLOSS (With Inner-Mouth Opening Mask + Gloss Specular)
+        // ----------------------------------------------------------------------
+        case 'lipstick': {
+          const outerPts = LANDMARKS.lipsOuter.map(i => getPt(landmarks, i, w, h));
+          const innerPts = LANDMARKS.lipsInner.map(i => getPt(landmarks, i, w, h));
+
+          // Helper path for lip ring (outer minus inner mouth opening)
+          const traceLipRing = () => {
+            ctx.beginPath();
+            outerPts.forEach((p, idx) => idx === 0 ? ctx.moveTo(p.x, p.y) : ctx.lineTo(p.x, p.y));
+            ctx.closePath();
+            innerPts.forEach((p, idx) => idx === 0 ? ctx.moveTo(p.x, p.y) : ctx.lineTo(p.x, p.y));
+            ctx.closePath();
+          };
+
+          ctx.filter = 'blur(1.3px)';
+
+          if (!shade.sheerBase) {
+            // Rich pigment pass
+            ctx.globalCompositeOperation = shade.finish === 'Matte' ? 'multiply' : 'source-over';
+            const alphaMult = shade.finish === 'Matte' ? 0.78 : 0.65;
+            ctx.fillStyle = hexToRgba(shade.hex, opacity * alphaMult);
+            traceLipRing();
+            ctx.fill('evenodd');
+          } else {
+            // Sheer tinted gloss base
+            ctx.globalCompositeOperation = 'screen';
+            ctx.fillStyle = hexToRgba(shade.hex, opacity * 0.35);
+            traceLipRing();
+            ctx.fill('evenodd');
+          }
+
+          // Satin sheen or High-Shine Gloss specular highlights on lower lip & cupid's bow
+          if (shade.finish === 'Satin' || shade.finish === 'Gloss') {
+            ctx.save();
+            traceLipRing();
+            ctx.clip('evenodd');
+
+            ctx.globalCompositeOperation = 'screen';
+            ctx.filter = 'blur(2px)';
+
+            const lowerLipCenter = getPt(landmarks, 17, w, h);
+            const innerBottom = getPt(landmarks, 14, w, h);
+            const glossCenter = {
+              x: (lowerLipCenter.x + innerBottom.x) * 0.5,
+              y: (lowerLipCenter.y + innerBottom.y) * 0.5
+            };
+
+            const glossStrength = shade.finish === 'Gloss' ? 0.72 : 0.32;
+            const glossRadius = scale * (shade.finish === 'Gloss' ? 0.065 : 0.05);
+
+            const glossGrad = ctx.createRadialGradient(
+              glossCenter.x, glossCenter.y, 1,
+              glossCenter.x, glossCenter.y, glossRadius
+            );
+            glossGrad.addColorStop(0, hexToRgba('#FFFFFF', opacity * glossStrength));
+            glossGrad.addColorStop(0.5, hexToRgba('#FFFFFF', opacity * glossStrength * 0.4));
+            glossGrad.addColorStop(1, 'rgba(255,255,255,0)');
+
+            ctx.fillStyle = glossGrad;
+            ctx.beginPath();
+            ctx.ellipse(glossCenter.x, glossCenter.y, glossRadius * 1.4, glossRadius * 0.55, 0, 0, Math.PI * 2);
+            ctx.fill();
+
+            ctx.restore();
+          }
+          break;
+        }
+      }
+
+      ctx.restore();
+    }
+
+    // ============================================================================
+    // 8. INTERACTIVE STUDIO MODEL DEMO FALLBACK (468-Compatible Synthetic Face)
+    // ============================================================================
+    /**
+     * Generates a realistic, gently animated studio portrait + exact 468-landmark map
+     * so users without a webcam (or before granting permission) can test every makeup product seamlessly!
+     */
+    function renderDemoFrameAndLandmarks(ctx, w, h, time) {
+      // Soft studio backdrop gradient
+      const bgGrad = ctx.createLinearGradient(0, 0, 0, h);
+      bgGrad.addColorStop(0, '#EAD8CE');
+      bgGrad.addColorStop(1, '#D5BDB0');
+      ctx.fillStyle = bgGrad;
+      ctx.fillRect(0, 0, w, h);
+
+      const cx = w * 0.5 + Math.sin(time * 0.9) * (w * 0.012);
+      const cy = h * 0.48 + Math.cos(time * 0.7) * (h * 0.008);
+      const faceW = Math.min(w, h) * 0.34;
+      const faceH = faceW * 1.32;
+
+      // Neck & shoulders silhouette
+      ctx.fillStyle = '#DFB69C';
+      ctx.beginPath();
+      ctx.ellipse(cx, cy + faceH * 1.25, faceW * 1.35, faceH * 0.6, 0, Math.PI, Math.PI * 2);
+      ctx.fill();
+      ctx.fillRect(cx - faceW * 0.34, cy + faceH * 0.75, faceW * 0.68, faceH * 0.45);
+
+      // Soft hair back-layer
+      ctx.fillStyle = '#3B2820';
+      ctx.beginPath();
+      ctx.ellipse(cx, cy - faceH * 0.04, faceW * 1.18, faceH * 1.18, 0, 0, Math.PI * 2);
+      ctx.fill();
+
+      // Natural skin base oval
+      const skinGrad = ctx.createRadialGradient(cx, cy - faceH * 0.1, faceW * 0.1, cx, cy, faceW * 1.1);
+      skinGrad.addColorStop(0, '#F3CEB6');
+      skinGrad.addColorStop(0.75, '#E4B89B');
+      skinGrad.addColorStop(1, '#CFA082');
+      ctx.fillStyle = skinGrad;
+      ctx.beginPath();
+      ctx.ellipse(cx, cy, faceW, faceH, 0, 0, Math.PI * 2);
+      ctx.fill();
+
+      // Construct 468 normalized landmark array
+      const lm = new Array(468).fill(null).map(() => ({ x: cx / w, y: cy / h, z: 0 }));
+
+      // Populate faceOval
+      LANDMARKS.faceOval.forEach((idx, i) => {
+        const angle = -Math.PI / 2 + (i / LANDMARKS.faceOval.length) * Math.PI * 2;
+        lm[idx] = {
+          x: (cx + Math.cos(angle) * faceW) / w,
+          y: (cy + Math.sin(angle) * faceH) / h,
+          z: 0
+        };
+      });
+
+      // Helper to populate eye landmarks
+      const buildEye = (eyeIndices, ex, ey, ew, eh) => {
+        eyeIndices.forEach((idx, i) => {
+          const t = (i / eyeIndices.length) * Math.PI * 2;
+          lm[idx] = {
+            x: (ex - Math.cos(t) * ew) / w,
+            y: (ey - Math.sin(t) * eh) / h,
+            z: 0
+          };
+        });
+      };
+
+      const eyeOffsetX = faceW * 0.42;
+      const eyeY = cy - faceH * 0.14;
+      const eyeW = faceW * 0.21;
+      const eyeH = faceH * 0.055;
+
+      // Draw natural base eyes
+      [-1, 1].forEach(side => {
+        const ex = cx + side * eyeOffsetX;
+        // Sclera
+        ctx.fillStyle = '#FAF7F5';
+        ctx.beginPath();
+        ctx.ellipse(ex, eyeY, eyeW, eyeH, 0, 0, Math.PI * 2);
+        ctx.fill();
+        // Iris
+        ctx.fillStyle = '#5C3D2E';
+        ctx.beginPath();
+        ctx.arc(ex, eyeY, eyeH * 0.85, 0, Math.PI * 2);
+        ctx.fill();
+        // Pupil & catchlight
+        ctx.fillStyle = '#1A1311';
+        ctx.beginPath();
+        ctx.arc(ex, eyeY, eyeH * 0.42, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.fillStyle = '#FFFFFF';
+        ctx.beginPath();
+        ctx.arc(ex - eyeH * 0.25, eyeY - eyeH * 0.25, eyeH * 0.18, 0, Math.PI * 2);
+        ctx.fill();
+      });
+
+      buildEye(LANDMARKS.leftEye, cx - eyeOffsetX, eyeY, eyeW, eyeH);
+      buildEye(LANDMARKS.rightEye, cx + eyeOffsetX, eyeY, eyeW, eyeH);
+
+      // Upper lashes
+      LANDMARKS.leftUpperLash.forEach((idx, i) => {
+        const t = i / (LANDMARKS.leftUpperLash.length - 1);
+        const angle = Math.PI * t;
+        lm[idx] = {
+          x: (cx - eyeOffsetX + Math.cos(angle) * eyeW) / w,
+          y: (eyeY - Math.sin(angle) * eyeH) / h,
+          z: 0
+        };
+      });
+      LANDMARKS.rightUpperLash.forEach((idx, i) => {
+        const t = i / (LANDMARKS.rightUpperLash.length - 1);
+        const angle = Math.PI - Math.PI * t;
+        lm[idx] = {
+          x: (cx + eyeOffsetX + Math.cos(angle) * eyeW) / w,
+          y: (eyeY - Math.sin(angle) * eyeH) / h,
+          z: 0
+        };
+      });
+
+      // Eyeshadow lid polygons
+      LANDMARKS.leftEyeshadow.forEach((idx, i) => {
+        const t = (i / LANDMARKS.leftEyeshadow.length) * Math.PI * 2;
+        lm[idx] = {
+          x: (cx - eyeOffsetX - Math.cos(t) * (eyeW * 1.25)) / w,
+          y: (eyeY - eyeH * 0.7 - Math.sin(t) * (eyeH * 1.65)) / h,
+          z: 0
+        };
+      });
+      LANDMARKS.rightEyeshadow.forEach((idx, i) => {
+        const t = (i / LANDMARKS.rightEyeshadow.length) * Math.PI * 2;
+        lm[idx] = {
+          x: (cx + eyeOffsetX - Math.cos(t) * (eyeW * 1.25)) / w,
+          y: (eyeY - eyeH * 0.7 - Math.sin(t) * (eyeH * 1.65)) / h,
+          z: 0
+        };
+      });
+
+      // Eyebrows
+      const drawAndMapBrow = (indices, bx, by, dir) => {
+        indices.forEach((idx, i) => {
+          const t = (i / indices.length) * Math.PI * 2;
+          lm[idx] = {
+            x: (bx + Math.cos(t) * (eyeW * 1.28)) / w,
+            y: (by - Math.abs(Math.cos(t * 0.5)) * (eyeH * 0.35) + Math.sin(t) * (eyeH * 0.42)) / h,
+            z: 0
+          };
+        });
+        ctx.fillStyle = 'rgba(72, 50, 38, 0.45)';
+        traceSmoothPolygon(ctx, indices.map(i => getPt(lm, i, w, h)), true);
+        ctx.fill();
+      };
+      drawAndMapBrow(LANDMARKS.leftEyebrow, cx - eyeOffsetX, eyeY - eyeH * 2.3, -1);
+      drawAndMapBrow(LANDMARKS.rightEyebrow, cx + eyeOffsetX, eyeY - eyeH * 2.3, 1);
+      lm[46] = { x: (cx - eyeOffsetX - eyeW * 1.35) / w, y: (eyeY - eyeH * 2.1) / h, z: 0 };
+      lm[276] = { x: (cx + eyeOffsetX + eyeW * 1.35) / w, y: (eyeY - eyeH * 2.1) / h, z: 0 };
+
+      // Under-eye concealer zones
+      LANDMARKS.leftUnderEye.forEach((idx, i) => {
+        const t = (i / LANDMARKS.leftUnderEye.length) * Math.PI * 2;
+        lm[idx] = {
+          x: (cx - eyeOffsetX + Math.cos(t) * (eyeW * 1.15)) / w,
+          y: (eyeY + eyeH * 1.8 + Math.sin(t) * (eyeH * 1.15)) / h,
+          z: 0
+        };
+      });
+      LANDMARKS.rightUnderEye.forEach((idx, i) => {
+        const t = (i / LANDMARKS.rightUnderEye.length) * Math.PI * 2;
+        lm[idx] = {
+          x: (cx + eyeOffsetX + Math.cos(t) * (eyeW * 1.15)) / w,
+          y: (eyeY + eyeH * 1.8 + Math.sin(t) * (eyeH * 1.15)) / h,
+          z: 0
+        };
+      });
+
+      // Nose shading & landmarks
+      ctx.strokeStyle = 'rgba(180, 130, 105, 0.35)';
+      ctx.lineWidth = 2;
+      ctx.beginPath();
+      ctx.moveTo(cx - faceW * 0.08, cy + faceH * 0.14);
+      ctx.quadraticCurveTo(cx, cy + faceH * 0.19, cx + faceW * 0.08, cy + faceH * 0.14);
+      ctx.stroke();
+
+      lm[4] = { x: cx / w, y: (cy + faceH * 0.13) / h, z: 0 };
+      lm[197] = { x: cx / w, y: (cy - faceH * 0.02) / h, z: 0 };
+      lm[195] = { x: cx / w, y: (cy + faceH * 0.05) / h, z: 0 };
+      lm[151] = { x: cx / w, y: (cy - faceH * 0.55) / h, z: 0 };
+      lm[103] = { x: (cx - faceW * 0.65) / w, y: (cy - faceH * 0.58) / h, z: 0 };
+      lm[332] = { x: (cx + faceW * 0.65) / w, y: (cy - faceH * 0.58) / h, z: 0 };
+
+      // Cheeks & Contour landmarks
+      lm[116] = { x: (cx - faceW * 0.52) / w, y: (cy + faceH * 0.12) / h, z: 0 };
+      lm[345] = { x: (cx + faceW * 0.52) / w, y: (cy + faceH * 0.12) / h, z: 0 };
+      lm[127] = { x: (cx - faceW * 0.85) / w, y: (cy - faceH * 0.05) / h, z: 0 };
+      lm[356] = { x: (cx + faceW * 0.85) / w, y: (cy - faceH * 0.05) / h, z: 0 };
+      lm[118] = { x: (cx - faceW * 0.54) / w, y: (cy + faceH * 0.02) / h, z: 0 };
+      lm[347] = { x: (cx + faceW * 0.54) / w, y: (cy + faceH * 0.02) / h, z: 0 };
+
+      LANDMARKS.leftContourHollow.forEach((idx, i) => {
+        const t = (i / LANDMARKS.leftContourHollow.length) * Math.PI * 2;
+        lm[idx] = {
+          x: (cx - faceW * 0.72 + Math.cos(t) * (faceW * 0.16)) / w,
+          y: (cy + faceH * 0.22 + Math.sin(t) * (faceH * 0.18)) / h,
+          z: 0
+        };
+      });
+      LANDMARKS.rightContourHollow.forEach((idx, i) => {
+        const t = (i / LANDMARKS.rightContourHollow.length) * Math.PI * 2;
+        lm[idx] = {
+          x: (cx + faceW * 0.72 + Math.cos(t) * (faceW * 0.16)) / w,
+          y: (cy + faceH * 0.22 + Math.sin(t) * (faceH * 0.18)) / h,
+          z: 0
+        };
+      });
+
+      // Lips base & landmarks
+      const mouthY = cy + faceH * 0.42;
+      const mouthW = faceW * 0.36;
+      const mouthH = faceH * 0.11;
+
+      LANDMARKS.lipsOuter.forEach((idx, i) => {
+        const t = (i / LANDMARKS.lipsOuter.length) * Math.PI * 2 - Math.PI;
+        const cupidDip = Math.sin(t) < 0 ? Math.abs(Math.cos(t * 2)) * (mouthH * 0.22) : 0;
+        lm[idx] = {
+          x: (cx + Math.cos(t) * mouthW) / w,
+          y: (mouthY + Math.sin(t) * mouthH + cupidDip) / h,
+          z: 0
+        };
+      });
+
+      LANDMARKS.lipsInner.forEach((idx, i) => {
+        const t = (i / LANDMARKS.lipsInner.length) * Math.PI * 2 - Math.PI;
+        lm[idx] = {
+          x: (cx + Math.cos(t) * (mouthW * 0.78)) / w,
+          y: (mouthY + Math.sin(t) * (mouthH * 0.18)) / h,
+          z: 0
+        };
+      });
+
+      lm[0] = { x: cx / w, y: (mouthY - mouthH * 1.1) / h, z: 0 };
+      lm[17] = { x: cx / w, y: (mouthY + mouthH * 0.85) / h, z: 0 };
+      lm[14] = { x: cx / w, y: (mouthY + mouthH * 0.18) / h, z: 0 };
+
+      // Draw subtle natural lip tone
+      ctx.fillStyle = '#C98A82';
+      traceSmoothPolygon(ctx, LANDMARKS.lipsOuter.map(i => getPt(lm, i, w, h)), true);
+      ctx.fill();
+
+      ctx.strokeStyle = 'rgba(130, 75, 70, 0.45)';
+      ctx.lineWidth = 1.5;
+      traceSmoothPolygon(ctx, LANDMARKS.lipsInner.map(i => getPt(lm, i, w, h)), true);
+      ctx.stroke();
+
+      return lm;
+    }
+
+    // ============================================================================
+    // 9. MAIN COMPOSITING LOOP & MEDIAPIPE FACEMESH INITIALIZATION
+    // ============================================================================
+    function resizeCanvasIfNeeded() {
+      const rect = canvasEl.getBoundingClientRect();
+      const dpr = Math.min(window.devicePixelRatio || 1, 2);
+      const targetW = Math.max(320, Math.round(rect.width * dpr));
+      const targetH = Math.max(420, Math.round(rect.height * dpr));
+      if (canvasEl.width !== targetW || canvasEl.height !== targetH) {
+        canvasEl.width = targetW;
+        canvasEl.height = targetH;
+      }
+    }
+
+    function compositeFrame(videoSource, landmarks) {
+      resizeCanvasIfNeeded();
+      const w = canvasEl.width;
+      const h = canvasEl.height;
+
+      ctx.save();
+      ctx.clearRect(0, 0, w, h);
+
+      if (appState.useDemoMode || !videoSource) {
+        appState.demoTime += 0.025;
+        landmarks = renderDemoFrameAndLandmarks(ctx, w, h, appState.demoTime);
+      } else {
+        // Mirror horizontally for natural vanity mirror feel
+        ctx.save();
+        ctx.translate(w, 0);
+        ctx.scale(-1, 1);
+
+        // Cover-fit video inside canvas aspect ratio
+        const vw = videoSource.videoWidth || 640;
+        const vh = videoSource.videoHeight || 480;
+        const scale = Math.max(w / vw, h / vh);
+        const drawW = vw * scale;
+        const drawH = vh * scale;
+        const offsetX = (w - drawW) / 2;
+        const offsetY = (h - drawH) / 2;
+
+        ctx.drawImage(videoSource, offsetX, offsetY, drawW, drawH);
+
+        // Optional Airbrush Soft-Focus Skin Glow
+        if (appState.airbrushOn && !appState.isComparingBare) {
+          offscreenCanvas.width = Math.round(w * 0.35);
+          offscreenCanvas.height = Math.round(h * 0.35);
+          offscreenCtx.filter = 'blur(4px)';
+          offscreenCtx.drawImage(videoSource, 0, 0, offscreenCanvas.width, offscreenCanvas.height);
+
+          ctx.globalAlpha = 0.22;
+          ctx.globalCompositeOperation = 'screen';
+          ctx.drawImage(offscreenCanvas, offsetX, offsetY, drawW, drawH);
+          ctx.globalAlpha = 1;
+          ctx.globalCompositeOperation = 'source-over';
+        }
+
+        ctx.restore();
+
+        // Map normalized MediaPipe landmarks to cover-fitted & mirrored canvas coordinates
+        if (landmarks) {
+          const vw = videoSource.videoWidth || 640;
+          const vh = videoSource.videoHeight || 480;
+          const scale = Math.max(w / vw, h / vh);
+          const drawW = vw * scale;
+          const drawH = vh * scale;
+          const offsetX = (w - drawW) / 2;
+          const offsetY = (h - drawH) / 2;
+
+          landmarks = landmarks.map(p => ({
+            x: (w - (offsetX + p.x * drawW)) / w,
+            y: (offsetY + p.y * drawH) / h,
+            z: p.z
+          }));
+        }
+      }
+
+      // Render all active makeup layers in exact user-defined order (unless user holds "Bare Face")
+      appState.renderedLandmarks = landmarks;
+      if (landmarks && !appState.isComparingBare) {
+        for (let i = 0; i < appState.activeLayers.length; i++) {
+          renderSingleMakeupLayer(ctx, landmarks, w, h, appState.activeLayers[i]);
+        }
+      }
+
+      // Optional Vanity Ring Light Warmth Vignette
+      if (appState.ringLightOn) {
+        const ringGrad = ctx.createRadialGradient(w * 0.5, h * 0.5, w * 0.25, w * 0.5, h * 0.5, w * 0.72);
+        ringGrad.addColorStop(0, 'rgba(255, 244, 232, 0.08)');
+        ringGrad.addColorStop(0.75, 'rgba(255, 236, 218, 0.16)');
+        ringGrad.addColorStop(1, 'rgba(255, 224, 198, 0.32)');
+        ctx.fillStyle = ringGrad;
+        ctx.fillRect(0, 0, w, h);
+      }
+
+      // Badge when user is holding "Bare Face" comparison button
+      if (appState.isComparingBare) {
+        ctx.fillStyle = 'rgba(46, 38, 38, 0.72)';
+        ctx.beginPath();
+        ctx.roundRect(w * 0.5 - 64, h - 58, 128, 28, 14);
+        ctx.fill();
+        ctx.fillStyle = '#FFF5EE';
+        ctx.font = '600 12px "Plus Jakarta Sans", sans-serif';
+        ctx.textAlign = 'center';
+        ctx.fillText('BARE FACE VIEW', w * 0.5, h - 40);
+      }
+
+      ctx.restore();
+    }
+
+    // ============================================================================
+    // 10. WEBCAM, MEDIAPIPE FACE MESH & STUDIO CONTROLS WIRING
+    // ============================================================================
+    let faceMeshInstance = null;
+    let animationFrameId = null;
+
+    function updateTrackingStatus(status, colorClass) {
+      const dot = document.getElementById('trackingDot');
+      const text = document.getElementById('trackingText');
+      dot.className = `w-2 h-2 rounded-full ${colorClass}`;
+      text.textContent = status;
+    }
+
+    function startRenderLoop() {
+      if (animationFrameId) cancelAnimationFrame(animationFrameId);
+
+      const step = async () => {
+        if (!appState.useDemoMode && videoEl.readyState >= 2 && faceMeshInstance) {
+          try {
+            await faceMeshInstance.send({ image: videoEl });
+          } catch (e) {}
+          compositeFrame(videoEl, appState.latestLandmarks);
+        } else {
+          compositeFrame(null, null);
+        }
+        animationFrameId = requestAnimationFrame(step);
+      };
+      animationFrameId = requestAnimationFrame(step);
+    }
+
+    async function startWebcamAndTracking() {
+      const promptOverlay = document.getElementById('cameraPromptOverlay');
+      promptOverlay.classList.add('hidden');
+      updateTrackingStatus('Starting Camera...', 'bg-amber-400 animate-pulse');
+
+      try {
+        if (typeof FaceMesh !== 'undefined' && !faceMeshInstance) {
+          faceMeshInstance = new FaceMesh({
+            locateFile: (file) => `https://cdn.jsdelivr.net/npm/@mediapipe/face_mesh/${file}`
+          });
+          faceMeshInstance.setOptions({
+            maxNumFaces: 1,
+            refineLandmarks: true,
+            minDetectionConfidence: 0.5,
+            minTrackingConfidence: 0.5
+          });
+          faceMeshInstance.onResults((results) => {
+            if (results.multiFaceLandmarks && results.multiFaceLandmarks.length > 0) {
+              appState.latestLandmarks = results.multiFaceLandmarks[0];
+              if (!appState.faceDetected) {
+                appState.faceDetected = true;
+                updateTrackingStatus('Face Tracked (468 pts)', 'bg-emerald-500');
+              }
+            } else {
+              appState.faceDetected = false;
+              updateTrackingStatus('Position Face in Mirror', 'bg-amber-400');
+            }
+          });
+        }
+
+        const stream = await navigator.mediaDevices.getUserMedia({
+          video: { facingMode: 'user', width: { ideal: 1280 }, height: { ideal: 960 } },
+          audio: false
+        });
+        videoEl.srcObject = stream;
+        await videoEl.play();
+        appState.useDemoMode = false;
+        document.getElementById('toggleSourceLabel').textContent = 'Demo Mode';
+        updateTrackingStatus('Camera Live • Detecting Face', 'bg-emerald-500');
+        startRenderLoop();
+      } catch (err) {
+        console.warn('Webcam unavailable, switching to Studio Demo prompt:', err);
+        appState.useDemoMode = true;
+        document.getElementById('toggleSourceLabel').textContent = 'Live Camera';
+        updateTrackingStatus('Studio Model Demo', 'bg-rosy');
+        promptOverlay.classList.remove('hidden');
+        startRenderLoop();
+      }
+    }
+
+    // Header & Studio Button Event Listeners
+    document.getElementById('toggleSourceBtn').addEventListener('click', () => {
+      studioAudio.playSoftClick();
+      if (appState.useDemoMode) {
+        startWebcamAndTracking();
+      } else {
+        appState.useDemoMode = true;
+        document.getElementById('cameraPromptOverlay').classList.add('hidden');
+        document.getElementById('toggleSourceLabel').textContent = 'Live Camera';
+        updateTrackingStatus('Studio Model Demo', 'bg-rosy');
+        showToast('Switched to Studio Model Demo', '🪞');
+      }
+    });
+
+    document.getElementById('retryCameraBtn').addEventListener('click', () => {
+      studioAudio.playSoftClick();
+      startWebcamAndTracking();
+    });
+
+    document.getElementById('startDemoBtn').addEventListener('click', () => {
+      studioAudio.playSoftClick();
+      appState.useDemoMode = true;
+      document.getElementById('cameraPromptOverlay').classList.add('hidden');
+      document.getElementById('toggleSourceLabel').textContent = 'Live Camera';
+      updateTrackingStatus('Studio Model Demo', 'bg-rosy');
+      showToast('Studio Model Demo Ready', '✨');
+    });
+
+    document.getElementById('soundToggleBtn').addEventListener('click', () => {
+      studioAudio.muted = !studioAudio.muted;
+      document.getElementById('soundOnIcon').classList.toggle('hidden', studioAudio.muted);
+      document.getElementById('soundOffIcon').classList.toggle('hidden', !studioAudio.muted);
+      if (!studioAudio.muted) studioAudio.playSoftClick();
+    });
+
+    document.getElementById('snapshotBtn').addEventListener('click', () => {
+      studioAudio.playShutter();
+      const flash = document.getElementById('flashOverlay');
+      flash.classList.remove('opacity-0');
+      setTimeout(() => flash.classList.add('opacity-0'), 180);
+
+      try {
+        const link = document.createElement('a');
+        link.download = `lumiere-vanity-look-${Date.now()}.png`;
+        link.href = canvasEl.toDataURL('image/png');
+        link.click();
+        showToast('Snapshot saved to your device!', '📸');
+      } catch (e) {
+        showToast('Captured look preview!', '📸');
+      }
+    });
+
+    // Soft Glam 1-Click Curated Routine Preset
+    document.getElementById('presetLookBtn').addEventListener('click', () => {
+      studioAudio.playApplyChime();
+      saveHistorySnapshot();
+      const presetSpecs = [
+        ['foundation', 'f_ivory', 0.30],
+        ['concealer', 'c_fair', 0.38],
+        ['contour', 'ct_bronze', 0.42],
+        ['blush', 'b_petal', 0.52],
+        ['highlighter', 'h_champagne', 0.56],
+        ['eyeshadow', 'es_rosequartz', 0.55],
+        ['eyeliner', 'el_brown', 0.80],
+        ['mascara', 'm_black', 0.78],
+        ['lipliner', 'll_nude', 0.65],
+        ['lipstick', 'lp_dusty', 0.72]
+      ];
+      appState.activeLayers = [];
+      presetSpecs.forEach(([catId, shadeId, op]) => {
+        const cat = getCategoryById(catId);
+        const shade = cat && cat.shades.find(s => s.id === shadeId);
+        if (cat && shade) {
+          appState.activeLayers.push({
+            uid: `${cat.id}_${shade.id}_${Date.now()}_${Math.random().toString(36).slice(2, 6)}`,
+            categoryId: cat.id,
+            categoryName: cat.name,
+            categoryIcon: cat.icon,
+            shade,
+            opacity: op,
+            placement: cat.defaultPlacement || null
+          });
+        }
+      });
+      ensureFreehandLayerInStack();
+      renderCategoryTabs();
+      renderCategoryDetail();
+      renderLayerStack();
+      showToast('Applied 10-Step Soft Glam Routine!', '✨');
+    });
+
+    // Hold for Bare Face Comparison
+    const compareBtnEl = document.getElementById('compareBtn');
+    const setBareCompare = (val) => { appState.isComparingBare = val; };
+    compareBtnEl.addEventListener('pointerdown', () => setBareCompare(true));
+    compareBtnEl.addEventListener('pointerup', () => setBareCompare(false));
+    compareBtnEl.addEventListener('pointerleave', () => setBareCompare(false));
+    compareBtnEl.addEventListener('pointercancel', () => setBareCompare(false));
+
+    // Ring Light & Airbrush Toggles
+    document.getElementById('ringLightBtn').addEventListener('click', () => {
+      studioAudio.playSoftClick();
+      appState.ringLightOn = !appState.ringLightOn;
+      document.getElementById('ringLightLabel').textContent = `Ring Light: ${appState.ringLightOn ? 'On' : 'Off'}`;
+    });
+
+    document.getElementById('softFocusBtn').addEventListener('click', () => {
+      studioAudio.playSoftClick();
+      appState.airbrushOn = !appState.airbrushOn;
+      document.getElementById('softFocusLabel').textContent = `Airbrush: ${appState.airbrushOn ? 'On' : 'Off'}`;
+    });
+
+    // Initialize UI & Start Camera on Window Load
+    window.addEventListener('load', () => {
+      renderCategoryTabs();
+      renderCategoryDetail();
+      renderLayerStack();
+      renderFaceSketchPad();
+      startWebcamAndTracking();
+    });
+    window.addEventListener('resize', renderFaceSketchPad);
+  </script>
+</body>
+</html>
